@@ -62,3 +62,11 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 本工具為非醫療參考用途；裝置喇叭與不同耳機高頻頻響差異明顯，不代表臨床聽力圖。
 - **下一步（交由 GH 發布員）**：建立公開儲存庫 `peterkuo/hearing-hz`、推送 `main`、啟用 GitHub Pages（`main` 根目錄）、驗證線上 `v001` 與 `offline.html`，並投遞 `directory-queue` 收錄至 `webApps`（標記 `Beta`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T16:48:07.662Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/hearing-hz（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/hearing-hz/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs hearing-hz --sync --queue` 投遞至 `webApps` 待合批收錄。
