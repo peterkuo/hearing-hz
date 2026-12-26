@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Hearing Hz Test — private offline 20 Hz to 20 kHz pure-tone frequency sweep, left/right ear threshold check, ear age estimate, and simple audiogram.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hearing Hz Test">
+  <meta property="og:description" content="Private offline 20 Hz–20 kHz hearing frequency sweep, left/right ear threshold test, ear age estimate, and audiogram.">
+  <title>Hearing Hz Test</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Hearing Hz Test</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="notice-strip" role="note">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 13v-2a8 8 0 0 1 16 0v2"/>
+        <rect x="3" y="13" width="4" height="7" rx="2"/>
+        <rect x="17" y="13" width="4" height="7" rx="2"/>
+      </svg>
+      <span data-text="headphoneNote">Use headphones at a comfortable volume. Not a medical diagnosis.</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Modes">
+      <button id="tabSweep" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panelSweep" data-text="tabSweep">Sweep &amp; Ear Age</button>
+      <button id="tabAudio" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelAudio" data-text="tabAudio">Audiogram</button>
+      <button id="tabHistory" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelHistory" data-text="tabHistory">Records</button>
+    </nav>
+
+    <main class="workspace">
+      <section id="panelSweep" class="panel active" role="tabpanel" aria-labelledby="tabSweep">
+        <div class="grid-main">
+          <article class="card instrument">
+            <div class="dial-head">
+              <div class="freq-readout" dir="ltr">
+                <output id="freqValue" for="freqSlider">12,000</output>
+                <span class="unit">Hz</span>
+              </div>
+              <div class="age-pill">
+                <span class="pill-label" data-text="estEarAge">Est. ear age</span>
+                <strong id="liveAgeBand">40–49 yrs</strong>
+              </div>
+            </div>
+
+            <div class="meter-wrap" aria-hidden="true">
+              <svg id="meterSvg" class="meter-svg" viewBox="0 0 640 128" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">
+                <label for="freqSlider" data-text="frequency">Frequency</label>
+                <span class="range-hint" dir="ltr">20 Hz – 20 kHz</span>
+              </div>
+              <input id="freqSlider" type="range" min="0" max="1000" step="1" value="926" aria-label="Frequency">
+              <div class="chip-row" id="freqPresets" dir="ltr">
+                <button type="button" class="chip" data-hz="250">250</button>
+                <button type="button" class="chip" data-hz="1000">1k</button>
+                <button type="button" class="chip" data-hz="4000">4k</button>
+                <button type="button" class="chip" data-hz="8000">8k</button>
+                <button type="button" class="chip" data-hz="12000">12k</button>
+                <button type="button" class="chip" data-hz="15000">15k</button>
+                <button type="button" class="chip" data-hz="17000">17k</button>
+                <button type="button" class="chip" data-hz="19000">19k</button>
+              </div>
+            </div>
+
+            <div class="row-split">
+              <div class="control-block">
+                <span class="control-label" data-text="earChannel">Channel</span>
+                <div class="seg" role="group" aria-label="Channel">
+                  <button class="seg-btn active" type="button" data-ch="both" data-text="chBoth">Both</button>
+                  <button class="seg-btn" type="button" data-ch="left" data-text="chLeft">Left</button>
+                  <button class="seg-btn" type="button" data-ch="right" data-text="chRight">Right</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <div class="control-label">
+                  <label for="volumeSlider" data-text="volume">Volume</label>
+                  <span id="volumeReadout" dir="ltr">25%</span>
+                </div>
+                <input id="volumeSlider" type="range" min="1" max="100" step="1" value="25" aria-label="Volume">
+              </div>
+            </div>
+
+            <div class="sweep-range-row">
+              <span class="control-label" data-text="sweepMode">Sweep mode</span>
+              <div class="seg seg-compact" role="group" aria-label="Sweep mode">
+                <button class="seg-btn active" type="button" data-mode="high-down" data-text="modeHighDown">20k → 20 Hz</button>
+                <button class="seg-btn" type="button" data-mode="low-up" data-text="modeLowUp">20 → 20k Hz</button>
+                <button class="seg-btn" type="button" data-mode="age-quick" data-text="modeAgeQuick">8k → 20k Hz</button>
+              </div>
+            </div>
+
+            <div class="primary-actions">
+              <button id="toneToggle" class="btn btn-secondary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="8,5 19,12 8,19" fill="currentColor" stroke="none"/>
+                </svg>
+                <span id="toneToggleLabel" data-text="playTone">Play Tone</span>
+              </button>
+              <button id="sweepToggle" class="btn btn-primary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12c2.5-6 5-6 7.5 0s5 6 7.5 0 2.5-3 3-3"/>
+                </svg>
+                <span id="sweepToggleLabel" data-text="startSweep">Start Sweep</span>
+              </button>
+            </div>
+
+            <div id="sweepActiveBar" class="active-bar" hidden>
+              <span id="sweepHint" data-text="sweepHintDown">Tap the moment you start hearing the tone.</span>
+              <button id="sweepMark" class="btn btn-mark" type="button" data-text="markHeard">I hear it now</button>
+            </div>
+          </article>
+
+          <aside class="card summary-card">
+            <div class="card-head">
+              <h2 data-text="latestResult">Current Profile</h2>
+              <span id="sampleBadge" class="badge" data-text="sampleBadge">Sample</span>
+            </div>
+
+            <div class="ear-scores">
+              <div class="ear-box ear-left">
+                <span class="ear-tag"><i class="dot-l"></i><span data-text="leftEar">Left (L)</span></span>
+                <strong id="summaryLeftHz" dir="ltr">14,800 Hz</strong>
+                <small id="summaryLeftAge">30–39 yrs</small>
+              </div>
+              <div class="ear-box ear-right">
+                <span class="ear-tag"><i class="dot-r"></i><span data-text="rightEar">Right (R)</span></span>
+                <strong id="summaryRightHz" dir="ltr">14,200 Hz</strong>
+                <small id="summaryRightAge">30–39 yrs</small>
+              </div>
+            </div>
+
+            <div class="overall-age">
+              <span data-text="overallEarAge">Estimated ear age</span>
+              <strong id="summaryOverallAge">30–39 yrs</strong>
+              <p id="summaryNote" data-text="sampleHint">Showing a sample profile so you can explore right away. Run a sweep or audiogram to replace it.</p>
+            </div>
+
+            <div class="mini-chart-wrap">
+              <svg id="miniAudiogram" class="audiogram-svg mini" viewBox="0 0 420 200" role="img" aria-label="Hearing audiogram summary"></svg>
+            </div>
+
+            <div class="result-actions">
+              <button id="shareSummary" class="btn btn-ghost" type="button" data-text="shareResult">Share result</button>
+              <button id="exportCard" class="btn btn-ghost" type="button" data-text="exportPng">Save card PNG</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panelAudio" class="panel" role="tabpanel" aria-labelledby="tabAudio" hidden>
+        <div class="grid-main">
+          <article class="card audiogram-card">
+            <div class="card-head">
+              <div>
+                <h2 data-text="audiogramTitle">Simple Audiogram</h2>
+                <p class="sub" data-text="audiogramSub">Relative device level (not medically calibrated dB HL). Lower is more sensitive.</p>
+              </div>
+              <div class="legend" dir="ltr">
+                <span class="legend-item"><i class="dot-l"></i>L</span>
+                <span class="legend-item"><i class="dot-r"></i>R</span>
+              </div>
+            </div>
+
+            <div class="chart-frame">
+              <svg id="mainAudiogram" class="audiogram-svg" viewBox="0 0 560 320" role="img" aria-label="Interactive left and right ear audiogram"></svg>
+            </div>
+
+            <div id="pointInspector" class="inspector" aria-live="polite">
+              <span id="inspectorText" data-text="tapPointHint">Tap a plotted point or start the guided test below.</span>
+              <button id="replayPoint" class="btn btn-compact" type="button" hidden data-text="replayTone">Play point</button>
+            </div>
+          </article>
+
+          <aside class="card test-runner">
+            <div class="card-head">
+              <h2 data-text="thresholdTest">Left / Right Threshold Check</h2>
+              <span id="audioSampleBadge" class="badge" data-text="sampleBadge">Sample</span>
+            </div>
+            <p class="sub" data-text="thresholdDesc">Tests 7 frequencies (250 Hz – 12 kHz) per ear with gentle pulsed tones.</p>
+
+            <div class="control-block">
+              <span class="control-label" data-text="testEarScope">Ears to test</span>
+              <div class="seg" role="group" aria-label="Ears to test">
+                <button class="seg-btn active" type="button" data-scope="both" data-text="bothEars">L + R</button>
+                <button class="seg-btn" type="button" data-scope="left" data-text="chLeft">Left</button>
+                <button class="seg-btn" type="button" data-scope="right" data-text="chRight">Right</button>
+              </div>
+            </div>
+
+            <div class="runner-status" id="runnerStatus">
+              <div class="runner-meta">
+                <span id="runnerEarLabel" data-text="readyToStart">Ready</span>
+                <span id="runnerStep" dir="ltr">0 / 14</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="runnerProgress" class="progress-fill" style="width:0%"></div>
+              </div>
+              <div class="runner-readout" dir="ltr">
+                <span id="runnerFreq">—</span>
+                <span id="runnerLevel">—</span>
+              </div>
+              <p id="runnerPrompt" class="sub" data-text="runnerIdlePrompt">Adjust reference tone at 1 kHz to a clear, comfortable level before starting.</p>
+            </div>
+
+            <div class="runner-actions" id="runnerIdleActions">
+              <button id="calibTone" class="btn btn-secondary" type="button" data-text="playRef1k">1 kHz Ref</button>
+              <button id="startThreshold" class="btn btn-primary" type="button" data-text="startTest">Start Check</button>
+            </div>
+
+            <div class="runner-actions" id="runnerLiveActions" hidden>
+              <button id="btnHeard" class="btn btn-primary btn-tall" type="button" data-text="btnHeard">I heard it</button>
+              <button id="btnNotHeard" class="btn btn-secondary btn-tall" type="button" data-text="btnNotHeard">Can't hear</button>
+            </div>
+
+            <div class="runner-util">
+              <button id="repeatPulse" class="btn btn-ghost" type="button" hidden data-text="repeatPulse">Play again</button>
+              <button id="stopThreshold" class="btn btn-ghost" type="button" hidden data-text="stopTest">Stop check</button>
+              <button id="loadSampleBtn" class="btn btn-ghost" type="button" data-text="loadSample">Load sample</button>
+              <button id="clearDataBtn" class="btn btn-ghost danger-text" type="button" data-text="clearData">Clear results</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panelHistory" class="panel" role="tabpanel" aria-labelledby="tabHistory" hidden>
+        <div class="grid-history">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-text="recordsTitle">Local Records</h2>
+                <p class="sub" data-text="recordsSub">Stored only in this browser. Nothing is ever uploaded.</p>
+              </div>
+              <div class="backup-actions">
+                <button id="exportJson" class="btn btn-secondary btn-compact" type="button" data-text="exportJson">Export JSON</button>
+                <button id="importJsonBtn" class="btn btn-ghost btn-compact" type="button" data-text="importJson">Import JSON</button>
+                <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+              </div>
+            </div>
+
+            <ul id="historyList" class="history-list"></ul>
+            <p id="historyEmpty" class="sub empty-note" hidden data-text="historyEmpty">No saved tests yet. Complete a sweep or threshold check to save a record.</p>
+          </article>
+
+          <aside class="card">
+            <h2 data-text="refTableTitle">Ear Age Reference</h2>
+            <p class="sub" data-text="refTableSub">Typical upper frequency thresholds reported in general acoustics literature. Individual headphones and surroundings vary widely.</p>
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th data-text="colFreq">Upper limit</th>
+                  <th data-text="colAge">Est. age</th>
+                </tr>
+              </thead>
+              <tbody id="ageTableBody"></tbody>
+            </table>
+
+            <div class="pwa-tip">
+              <strong data-text="pwaTitle">Keep on your Home Screen</strong>
+              <p data-text="pwaDesc">Add this tool to your phone for quick offline checks without logins or ads.</p>
+              <button id="openInstallHelp" class="btn btn-ghost btn-compact" type="button" data-text="howToInstall">View install guide</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-disclaimer">
+      <p data-text="disclaimer">For self-reference and audio curiosity only. Not a medical device or clinical diagnosis. Always protect your ears and keep headphone volume moderate.</p>
+    </footer>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="helpIntro"></p>
+    <p class="safe-warn" data-text="disclaimer"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="hearing-hz.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hearing-hz&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

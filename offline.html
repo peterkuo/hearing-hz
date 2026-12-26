@@ -1,0 +1,3327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Hearing Hz Test — private offline 20 Hz to 20 kHz pure-tone frequency sweep, left/right ear threshold check, ear age estimate, and simple audiogram.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hearing Hz Test">
+  <meta property="og:description" content="Private offline 20 Hz–20 kHz hearing frequency sweep, left/right ear threshold test, ear age estimate, and audiogram.">
+  <title>Hearing Hz Test</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #fbfaf6;
+  --surface-alt: #eeece4;
+  --ink: #1e2a24;
+  --muted: #5a665f;
+  --accent: #2d5a47;
+  --accent-ink: #fbfaf6;
+  --right: #b85a3a;
+  --danger: #9f3a32;
+  --line: #dbd9cf;
+  --band-ok: rgba(45, 90, 71, 0.08);
+  --band-mid: rgba(186, 138, 52, 0.09);
+  --band-low: rgba(184, 90, 58, 0.08);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(30, 42, 36, 0.04), 0 8px 24px rgba(30, 42, 36, 0.04);
+  --top-gap: 32px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(28px, 4.5svh, 52px);
+  }
+}
+
+@media (max-height: 540px) {
+  :root {
+    --top-gap: 20px;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+.shell {
+  width: min(100%, 66rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: clamp(1.08rem, 2.2vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.author-tag {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+button:hover:not(:disabled), select:hover, #offline:hover {
+  background: var(--surface-alt);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: 6.4rem;
+  max-width: 10.5rem;
+  font-size: 0.92rem;
+  padding-inline: 10px 8px;
+}
+
+#help {
+  width: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notice-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(30, 42, 36, 0.08);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.grid-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.dial-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.freq-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.freq-readout output {
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  min-width: 5.2ch;
+}
+
+.freq-readout .unit {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.age-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.pill-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.age-pill strong {
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.meter-wrap {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px 4px;
+  overflow: hidden;
+}
+
+.meter-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.control-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.control-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.range-hint, #volumeReadout {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(30, 42, 36, 0.25);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(30, 42, 36, 0.25);
+}
+
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.chip {
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 2px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.row-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.seg-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 9px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(30, 42, 36, 0.1);
+}
+
+.sweep-range-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seg-compact .seg-btn {
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+.primary-actions, .runner-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 14px;
+  font-size: 0.96rem;
+  font-weight: 650;
+  border-radius: 13px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #244a3a;
+  border-color: #244a3a;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn-compact {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.btn-tall {
+  min-height: 62px;
+  font-size: 1rem;
+}
+
+.btn-mark {
+  width: 100%;
+  background: var(--right);
+  border-color: var(--right);
+  color: #fff;
+  min-height: 54px;
+  font-size: 1.02rem;
+}
+
+.btn-mark:hover:not(:disabled) {
+  background: #9e4b2f;
+  border-color: #9e4b2f;
+}
+
+.active-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f3ece7;
+  border: 1px solid #e2c7bc;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #70341f;
+}
+
+.active-bar[hidden], [hidden] {
+  display: none !important;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.badge.live {
+  background: var(--band-ok);
+  color: var(--accent);
+  border-color: rgba(45, 90, 71, 0.25);
+}
+
+.ear-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ear-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ear-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.dot-l, .dot-r {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-l {
+  background: var(--accent);
+}
+
+.dot-r {
+  background: var(--right);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.ear-box strong {
+  font-size: 1.24rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.ear-box small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.overall-age {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--band-ok);
+  border: 1px solid rgba(45, 90, 71, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.overall-age > span {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.overall-age strong {
+  font-size: 1.38rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.overall-age p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.mini-chart-wrap, .chart-frame {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.audiogram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.audiogram-svg .pt-hit {
+  cursor: pointer;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  font-size: 0.86rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.runner-status {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.runner-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.runner-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.runner-readout span:first-child {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.runner-readout span:last-child {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.runner-util {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.runner-util .btn {
+  flex: 1 1 7rem;
+}
+
+.danger-text {
+  color: var(--danger);
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.history-meta strong {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-meta small {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.empty-note {
+  padding: 16px;
+  text-align: center;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref-table th, .ref-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.ref-table th {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 0.8rem;
+}
+
+.ref-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.pwa-tip {
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.pwa-tip strong {
+  font-size: 0.9rem;
+}
+
+.pwa-tip p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.page-disclaimer {
+  padding: 4px 2px 10px;
+  text-align: center;
+}
+
+.page-disclaimer p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Dialog & kit standard styles */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(30, 42, 36, 0.18);
+}
+
+dialog::backdrop {
+  background: rgba(30, 42, 36, 0.35);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+#close {
+  width: 44px;
+  padding: 0;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 0.95rem;
+}
+
+dialog p {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.safe-warn {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f3ece7;
+  color: #6b311d;
+  font-size: 0.84rem;
+}
+
+#offline {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+
+#update:disabled {
+  opacity: 0.6;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+}
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+dialog footer a, dialog summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+}
+
+#versions[open] {
+  padding-bottom: 10px;
+}
+
+#versions p {
+  margin: 6px 0 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.current-version {
+  font-weight: 600;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+#allVersions {
+  width: 100%;
+  margin-top: 4px;
+}
+
+#versions [hidden] {
+  display: none;
+}
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+}
+
+@media (max-width: 820px) {
+  .grid-main, .grid-history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .row-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chip-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .primary-actions, .runner-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  #language {
+    min-width: 5.5rem;
+    max-width: 7.4rem;
+    font-size: 0.85rem;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .age-pill {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .primary-actions, .runner-actions, .result-actions, .ear-scores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Hearing Hz Test</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="notice-strip" role="note">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 13v-2a8 8 0 0 1 16 0v2"/>
+        <rect x="3" y="13" width="4" height="7" rx="2"/>
+        <rect x="17" y="13" width="4" height="7" rx="2"/>
+      </svg>
+      <span data-text="headphoneNote">Use headphones at a comfortable volume. Not a medical diagnosis.</span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Modes">
+      <button id="tabSweep" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panelSweep" data-text="tabSweep">Sweep &amp; Ear Age</button>
+      <button id="tabAudio" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelAudio" data-text="tabAudio">Audiogram</button>
+      <button id="tabHistory" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelHistory" data-text="tabHistory">Records</button>
+    </nav>
+
+    <main class="workspace">
+      <section id="panelSweep" class="panel active" role="tabpanel" aria-labelledby="tabSweep">
+        <div class="grid-main">
+          <article class="card instrument">
+            <div class="dial-head">
+              <div class="freq-readout" dir="ltr">
+                <output id="freqValue" for="freqSlider">12,000</output>
+                <span class="unit">Hz</span>
+              </div>
+              <div class="age-pill">
+                <span class="pill-label" data-text="estEarAge">Est. ear age</span>
+                <strong id="liveAgeBand">40–49 yrs</strong>
+              </div>
+            </div>
+
+            <div class="meter-wrap" aria-hidden="true">
+              <svg id="meterSvg" class="meter-svg" viewBox="0 0 640 128" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">
+                <label for="freqSlider" data-text="frequency">Frequency</label>
+                <span class="range-hint" dir="ltr">20 Hz – 20 kHz</span>
+              </div>
+              <input id="freqSlider" type="range" min="0" max="1000" step="1" value="926" aria-label="Frequency">
+              <div class="chip-row" id="freqPresets" dir="ltr">
+                <button type="button" class="chip" data-hz="250">250</button>
+                <button type="button" class="chip" data-hz="1000">1k</button>
+                <button type="button" class="chip" data-hz="4000">4k</button>
+                <button type="button" class="chip" data-hz="8000">8k</button>
+                <button type="button" class="chip" data-hz="12000">12k</button>
+                <button type="button" class="chip" data-hz="15000">15k</button>
+                <button type="button" class="chip" data-hz="17000">17k</button>
+                <button type="button" class="chip" data-hz="19000">19k</button>
+              </div>
+            </div>
+
+            <div class="row-split">
+              <div class="control-block">
+                <span class="control-label" data-text="earChannel">Channel</span>
+                <div class="seg" role="group" aria-label="Channel">
+                  <button class="seg-btn active" type="button" data-ch="both" data-text="chBoth">Both</button>
+                  <button class="seg-btn" type="button" data-ch="left" data-text="chLeft">Left</button>
+                  <button class="seg-btn" type="button" data-ch="right" data-text="chRight">Right</button>
+                </div>
+              </div>
+              <div class="control-block">
+                <div class="control-label">
+                  <label for="volumeSlider" data-text="volume">Volume</label>
+                  <span id="volumeReadout" dir="ltr">25%</span>
+                </div>
+                <input id="volumeSlider" type="range" min="1" max="100" step="1" value="25" aria-label="Volume">
+              </div>
+            </div>
+
+            <div class="sweep-range-row">
+              <span class="control-label" data-text="sweepMode">Sweep mode</span>
+              <div class="seg seg-compact" role="group" aria-label="Sweep mode">
+                <button class="seg-btn active" type="button" data-mode="high-down" data-text="modeHighDown">20k → 20 Hz</button>
+                <button class="seg-btn" type="button" data-mode="low-up" data-text="modeLowUp">20 → 20k Hz</button>
+                <button class="seg-btn" type="button" data-mode="age-quick" data-text="modeAgeQuick">8k → 20k Hz</button>
+              </div>
+            </div>
+
+            <div class="primary-actions">
+              <button id="toneToggle" class="btn btn-secondary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="8,5 19,12 8,19" fill="currentColor" stroke="none"/>
+                </svg>
+                <span id="toneToggleLabel" data-text="playTone">Play Tone</span>
+              </button>
+              <button id="sweepToggle" class="btn btn-primary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12c2.5-6 5-6 7.5 0s5 6 7.5 0 2.5-3 3-3"/>
+                </svg>
+                <span id="sweepToggleLabel" data-text="startSweep">Start Sweep</span>
+              </button>
+            </div>
+
+            <div id="sweepActiveBar" class="active-bar" hidden>
+              <span id="sweepHint" data-text="sweepHintDown">Tap the moment you start hearing the tone.</span>
+              <button id="sweepMark" class="btn btn-mark" type="button" data-text="markHeard">I hear it now</button>
+            </div>
+          </article>
+
+          <aside class="card summary-card">
+            <div class="card-head">
+              <h2 data-text="latestResult">Current Profile</h2>
+              <span id="sampleBadge" class="badge" data-text="sampleBadge">Sample</span>
+            </div>
+
+            <div class="ear-scores">
+              <div class="ear-box ear-left">
+                <span class="ear-tag"><i class="dot-l"></i><span data-text="leftEar">Left (L)</span></span>
+                <strong id="summaryLeftHz" dir="ltr">14,800 Hz</strong>
+                <small id="summaryLeftAge">30–39 yrs</small>
+              </div>
+              <div class="ear-box ear-right">
+                <span class="ear-tag"><i class="dot-r"></i><span data-text="rightEar">Right (R)</span></span>
+                <strong id="summaryRightHz" dir="ltr">14,200 Hz</strong>
+                <small id="summaryRightAge">30–39 yrs</small>
+              </div>
+            </div>
+
+            <div class="overall-age">
+              <span data-text="overallEarAge">Estimated ear age</span>
+              <strong id="summaryOverallAge">30–39 yrs</strong>
+              <p id="summaryNote" data-text="sampleHint">Showing a sample profile so you can explore right away. Run a sweep or audiogram to replace it.</p>
+            </div>
+
+            <div class="mini-chart-wrap">
+              <svg id="miniAudiogram" class="audiogram-svg mini" viewBox="0 0 420 200" role="img" aria-label="Hearing audiogram summary"></svg>
+            </div>
+
+            <div class="result-actions">
+              <button id="shareSummary" class="btn btn-ghost" type="button" data-text="shareResult">Share result</button>
+              <button id="exportCard" class="btn btn-ghost" type="button" data-text="exportPng">Save card PNG</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panelAudio" class="panel" role="tabpanel" aria-labelledby="tabAudio" hidden>
+        <div class="grid-main">
+          <article class="card audiogram-card">
+            <div class="card-head">
+              <div>
+                <h2 data-text="audiogramTitle">Simple Audiogram</h2>
+                <p class="sub" data-text="audiogramSub">Relative device level (not medically calibrated dB HL). Lower is more sensitive.</p>
+              </div>
+              <div class="legend" dir="ltr">
+                <span class="legend-item"><i class="dot-l"></i>L</span>
+                <span class="legend-item"><i class="dot-r"></i>R</span>
+              </div>
+            </div>
+
+            <div class="chart-frame">
+              <svg id="mainAudiogram" class="audiogram-svg" viewBox="0 0 560 320" role="img" aria-label="Interactive left and right ear audiogram"></svg>
+            </div>
+
+            <div id="pointInspector" class="inspector" aria-live="polite">
+              <span id="inspectorText" data-text="tapPointHint">Tap a plotted point or start the guided test below.</span>
+              <button id="replayPoint" class="btn btn-compact" type="button" hidden data-text="replayTone">Play point</button>
+            </div>
+          </article>
+
+          <aside class="card test-runner">
+            <div class="card-head">
+              <h2 data-text="thresholdTest">Left / Right Threshold Check</h2>
+              <span id="audioSampleBadge" class="badge" data-text="sampleBadge">Sample</span>
+            </div>
+            <p class="sub" data-text="thresholdDesc">Tests 7 frequencies (250 Hz – 12 kHz) per ear with gentle pulsed tones.</p>
+
+            <div class="control-block">
+              <span class="control-label" data-text="testEarScope">Ears to test</span>
+              <div class="seg" role="group" aria-label="Ears to test">
+                <button class="seg-btn active" type="button" data-scope="both" data-text="bothEars">L + R</button>
+                <button class="seg-btn" type="button" data-scope="left" data-text="chLeft">Left</button>
+                <button class="seg-btn" type="button" data-scope="right" data-text="chRight">Right</button>
+              </div>
+            </div>
+
+            <div class="runner-status" id="runnerStatus">
+              <div class="runner-meta">
+                <span id="runnerEarLabel" data-text="readyToStart">Ready</span>
+                <span id="runnerStep" dir="ltr">0 / 14</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="runnerProgress" class="progress-fill" style="width:0%"></div>
+              </div>
+              <div class="runner-readout" dir="ltr">
+                <span id="runnerFreq">—</span>
+                <span id="runnerLevel">—</span>
+              </div>
+              <p id="runnerPrompt" class="sub" data-text="runnerIdlePrompt">Adjust reference tone at 1 kHz to a clear, comfortable level before starting.</p>
+            </div>
+
+            <div class="runner-actions" id="runnerIdleActions">
+              <button id="calibTone" class="btn btn-secondary" type="button" data-text="playRef1k">1 kHz Ref</button>
+              <button id="startThreshold" class="btn btn-primary" type="button" data-text="startTest">Start Check</button>
+            </div>
+
+            <div class="runner-actions" id="runnerLiveActions" hidden>
+              <button id="btnHeard" class="btn btn-primary btn-tall" type="button" data-text="btnHeard">I heard it</button>
+              <button id="btnNotHeard" class="btn btn-secondary btn-tall" type="button" data-text="btnNotHeard">Can't hear</button>
+            </div>
+
+            <div class="runner-util">
+              <button id="repeatPulse" class="btn btn-ghost" type="button" hidden data-text="repeatPulse">Play again</button>
+              <button id="stopThreshold" class="btn btn-ghost" type="button" hidden data-text="stopTest">Stop check</button>
+              <button id="loadSampleBtn" class="btn btn-ghost" type="button" data-text="loadSample">Load sample</button>
+              <button id="clearDataBtn" class="btn btn-ghost danger-text" type="button" data-text="clearData">Clear results</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panelHistory" class="panel" role="tabpanel" aria-labelledby="tabHistory" hidden>
+        <div class="grid-history">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-text="recordsTitle">Local Records</h2>
+                <p class="sub" data-text="recordsSub">Stored only in this browser. Nothing is ever uploaded.</p>
+              </div>
+              <div class="backup-actions">
+                <button id="exportJson" class="btn btn-secondary btn-compact" type="button" data-text="exportJson">Export JSON</button>
+                <button id="importJsonBtn" class="btn btn-ghost btn-compact" type="button" data-text="importJson">Import JSON</button>
+                <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+              </div>
+            </div>
+
+            <ul id="historyList" class="history-list"></ul>
+            <p id="historyEmpty" class="sub empty-note" hidden data-text="historyEmpty">No saved tests yet. Complete a sweep or threshold check to save a record.</p>
+          </article>
+
+          <aside class="card">
+            <h2 data-text="refTableTitle">Ear Age Reference</h2>
+            <p class="sub" data-text="refTableSub">Typical upper frequency thresholds reported in general acoustics literature. Individual headphones and surroundings vary widely.</p>
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th data-text="colFreq">Upper limit</th>
+                  <th data-text="colAge">Est. age</th>
+                </tr>
+              </thead>
+              <tbody id="ageTableBody"></tbody>
+            </table>
+
+            <div class="pwa-tip">
+              <strong data-text="pwaTitle">Keep on your Home Screen</strong>
+              <p data-text="pwaDesc">Add this tool to your phone for quick offline checks without logins or ads.</p>
+              <button id="openInstallHelp" class="btn btn-ghost btn-compact" type="button" data-text="howToInstall">View install guide</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-disclaimer">
+      <p data-text="disclaimer">For self-reference and audio curiosity only. Not a medical device or clinical diagnosis. Always protect your ears and keep headphone volume moderate.</p>
+    </footer>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="helpIntro"></p>
+    <p class="safe-warn" data-text="disclaimer"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hearing-hz&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const CORE_STRINGS = {
+  "en": {
+    "appName": "Hearing Hz Test",
+    "headphoneNote": "Use headphones at a comfortable volume. Not a medical diagnosis.",
+    "tabSweep": "Sweep & Ear Age",
+    "tabAudio": "Audiogram",
+    "tabHistory": "Records",
+    "estEarAge": "Est. ear age",
+    "overallEarAge": "Estimated ear age",
+    "frequency": "Frequency",
+    "earChannel": "Channel",
+    "chBoth": "Both",
+    "chLeft": "Left",
+    "chRight": "Right",
+    "bothEars": "L + R",
+    "volume": "Volume",
+    "sweepMode": "Sweep mode",
+    "modeHighDown": "20k → 20 Hz",
+    "modeLowUp": "20 → 20k Hz",
+    "modeAgeQuick": "8k → 20k Hz",
+    "playTone": "Play Tone",
+    "stopTone": "Stop Tone",
+    "startSweep": "Start Sweep",
+    "stopSweep": "Stop Sweep",
+    "sweepHintDown": "Tap the moment you start hearing the tone.",
+    "sweepHintUp": "Tap the moment the tone fades out.",
+    "markHeard": "I hear it now",
+    "markLost": "I can't hear it",
+    "latestResult": "Current Profile",
+    "sampleBadge": "Sample",
+    "liveBadge": "Measured",
+    "leftEar": "Left (L)",
+    "rightEar": "Right (R)",
+    "sampleHint": "Showing a sample profile so you can explore right away. Run a sweep or audiogram to replace it.",
+    "measuredHint": "Saved locally in this browser. Headphones and quiet surroundings give steadier results.",
+    "shareResult": "Share result",
+    "exportPng": "Save card PNG",
+    "audiogramTitle": "Simple Audiogram",
+    "audiogramSub": "Relative device level (not medically calibrated dB HL). Lower is more sensitive.",
+    "tapPointHint": "Tap a plotted point or start the guided test below.",
+    "replayTone": "Play point",
+    "thresholdTest": "Left / Right Threshold Check",
+    "thresholdDesc": "Tests 7 frequencies (250 Hz – 12 kHz) per ear with gentle pulsed tones.",
+    "testEarScope": "Ears to test",
+    "readyToStart": "Ready",
+    "runnerIdlePrompt": "Adjust reference tone at 1 kHz to a clear, comfortable level before starting.",
+    "runnerActivePrompt": "Listen for the soft pulse, then tap whether you heard it.",
+    "playRef1k": "1 kHz Ref",
+    "startTest": "Start Check",
+    "stopTest": "Stop check",
+    "repeatPulse": "Play again",
+    "btnHeard": "I heard it",
+    "btnNotHeard": "Can't hear",
+    "loadSample": "Load sample",
+    "clearData": "Clear results",
+    "recordsTitle": "Local Records",
+    "recordsSub": "Stored only in this browser. Nothing is ever uploaded.",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "historyEmpty": "No saved tests yet. Complete a sweep or threshold check to save a record.",
+    "refTableTitle": "Ear Age Reference",
+    "refTableSub": "Typical upper frequency thresholds reported in general acoustics literature. Headphones and surroundings vary widely.",
+    "colFreq": "Upper limit",
+    "colAge": "Est. age",
+    "pwaTitle": "Keep on your Home Screen",
+    "pwaDesc": "Add this tool to your phone for quick offline checks without logins or ads.",
+    "howToInstall": "View install guide",
+    "disclaimer": "For self-reference and audio curiosity only. Not a medical device or clinical diagnosis. Always protect your ears and keep headphone volume moderate.",
+    "helpIntro": "Explore 20 Hz–20 kHz pure tones, run a quick high-frequency sweep to estimate ear age, or check left and right relative thresholds on a simple audiogram. All audio runs locally via Web Audio with zero uploads.",
+    "ageUnder20": "< 20 yrs",
+    "age20s": "20–24 yrs",
+    "age25s": "25–29 yrs",
+    "age30s": "30–39 yrs",
+    "age40s": "40–49 yrs",
+    "age50s": "50–59 yrs",
+    "age60s": "60–69 yrs",
+    "age70p": "70+ yrs",
+    "bandNormal": "Sensitive",
+    "bandMild": "Mild",
+    "bandCheck": "Higher level",
+    "loadRecord": "Load",
+    "deleteRecord": "Delete",
+    "sweepSaved": "Sweep recorded",
+    "testComplete": "Threshold check saved",
+    "sampleLoaded": "Sample profile loaded",
+    "dataCleared": "Results cleared",
+    "copied": "Summary copied",
+    "copyFailed": "Could not copy",
+    "pngSaved": "PNG card saved",
+    "jsonExported": "JSON backup exported",
+    "jsonImported": "Backup imported",
+    "jsonInvalid": "Invalid backup file",
+    "audioError": "Audio unavailable on this device",
+    "notTested": "Not tested",
+    "sweepLabel": "Sweep",
+    "audioLabel": "Audiogram",
+    "bothLabel": "Combined",
+    "testingEar": "Testing"
+  },
+  "zh-TW": {
+    "appName": "聽力頻率與耳齡測試",
+    "headphoneNote": "請配戴耳機並維持舒適音量。本工具非醫療診斷。",
+    "tabSweep": "掃頻測耳齡",
+    "tabAudio": "雙耳聽力圖",
+    "tabHistory": "紀錄備份",
+    "estEarAge": "推估耳齡",
+    "overallEarAge": "推估耳齡區間",
+    "frequency": "純音頻率",
+    "earChannel": "播放聲道",
+    "chBoth": "雙耳",
+    "chLeft": "左耳",
+    "chRight": "右耳",
+    "bothEars": "左 + 右",
+    "volume": "安全音量",
+    "sweepMode": "掃頻模式",
+    "modeHighDown": "20k → 20 Hz",
+    "modeLowUp": "20 → 20k Hz",
+    "modeAgeQuick": "8k → 20k Hz",
+    "playTone": "播放純音",
+    "stopTone": "停止純音",
+    "startSweep": "開始掃頻",
+    "stopSweep": "停止掃頻",
+    "sweepHintDown": "一聽到聲音的瞬間，立刻按下按鈕記錄。",
+    "sweepHintUp": "一聽不見聲音的瞬間，立刻按下按鈕記錄。",
+    "markHeard": "我聽到了！",
+    "markLost": "我聽不見了！",
+    "latestResult": "目前結果摘要",
+    "sampleBadge": "範例參考",
+    "liveBadge": "實測紀錄",
+    "leftEar": "左耳 (L)",
+    "rightEar": "右耳 (R)",
+    "sampleHint": "已預載範例資料方便立即體驗；執行掃頻或聽閾測試後會自動更新為你的數據。",
+    "measuredHint": "紀錄僅存於本機瀏覽器。配戴耳機並在安靜環境測試最穩定。",
+    "shareResult": "分享結果",
+    "exportPng": "儲存圖卡 PNG",
+    "audiogramTitle": "簡易雙耳聽力圖",
+    "audiogramSub": "相對裝置音量偏移（非醫療校準 dB HL），越靠近上方代表越敏銳。",
+    "tapPointHint": "點選圖上任一頻點即可檢視數值與重播；或從右側開始引導測試。",
+    "replayTone": "重播該點",
+    "thresholdTest": "左右耳獨立聽閾測試",
+    "thresholdDesc": "以柔和脈衝純音依序測試每耳 7 個頻點（250 Hz – 12 kHz）。",
+    "testEarScope": "測試耳朵",
+    "readyToStart": "準備就緒",
+    "runnerIdlePrompt": "開始前可先按「1 kHz 基準音」，將裝置音量調至清晰但不刺耳的程度。",
+    "runnerActivePrompt": "仔細聆聽柔和脈衝音，再點擊是否有聽到。",
+    "playRef1k": "1 kHz 基準音",
+    "startTest": "開始測試",
+    "stopTest": "停止測試",
+    "repeatPulse": "再播一次",
+    "btnHeard": "有聽到",
+    "btnNotHeard": "沒聽到",
+    "loadSample": "載入範例",
+    "clearData": "清除結果",
+    "recordsTitle": "本機測試紀錄",
+    "recordsSub": "所有紀錄僅保存在這個瀏覽器，絕不上傳雲端。",
+    "exportJson": "匯出 JSON",
+    "importJson": "匯入 JSON",
+    "historyEmpty": "尚無已儲存的測試紀錄。完成掃頻或聽閾測試後會自動保存。",
+    "refTableTitle": "耳齡頻率參考表",
+    "refTableSub": "依一般聲學文獻常見高頻上限整理。實際結果受耳機頻響與環境噪音影響很大。",
+    "colFreq": "高頻上限",
+    "colAge": "推估耳齡",
+    "pwaTitle": "加入手機主畫面",
+    "pwaDesc": "免登入、零廣告、離線也能快速做純音頻率與聽閾檢測。",
+    "howToInstall": "查看安裝教學",
+    "disclaimer": "本工具僅供日常自我參考與耳機體驗，非醫療器材亦不構成診斷。請保護聽力並控制音量，如有疑慮請諮詢耳鼻喉科或聽力師。",
+    "helpIntro": "提供 20 Hz–20 kHz 純音掃頻、左右耳獨立聲道切換、耳齡估算與簡易雙耳聽力圖。所有音訊均由本機 Web Audio 即時合成，零上傳、免帳號、完全離線可用。",
+    "ageUnder20": "20 歲以下",
+    "age20s": "20–24 歲",
+    "age25s": "25–29 歲",
+    "age30s": "30–39 歲",
+    "age40s": "40–49 歲",
+    "age50s": "50–59 歲",
+    "age60s": "60–69 歲",
+    "age70p": "70 歲以上",
+    "bandNormal": "敏銳參考區",
+    "bandMild": "輕度留意",
+    "bandCheck": "需較大音量",
+    "loadRecord": "載入",
+    "deleteRecord": "刪除",
+    "sweepSaved": "已記錄掃頻結果",
+    "testComplete": "聽閾測試完成並已儲存",
+    "sampleLoaded": "已載入範例資料",
+    "dataCleared": "已清除結果",
+    "copied": "已複製結果摘要",
+    "copyFailed": "無法複製",
+    "pngSaved": "已下載圖卡 PNG",
+    "jsonExported": "已匯出 JSON 備份",
+    "jsonImported": "已匯入備份紀錄",
+    "jsonInvalid": "備份檔格式不正確",
+    "audioError": "此裝置無法啟動音訊",
+    "notTested": "尚未測試",
+    "sweepLabel": "掃頻",
+    "audioLabel": "聽力圖",
+    "bothLabel": "完整測試",
+    "testingEar": "測試中"
+  },
+  "zh-CN": {
+    "appName": "听力频率与耳龄测试",
+    "headphoneNote": "请佩戴耳机并保持舒适音量。本工具非医疗诊断。",
+    "tabSweep": "扫频测耳龄",
+    "tabAudio": "双耳听力图",
+    "tabHistory": "记录备份",
+    "estEarAge": "估算耳龄",
+    "overallEarAge": "估算耳龄区间",
+    "frequency": "纯音频率",
+    "earChannel": "播放声道",
+    "chBoth": "双耳",
+    "chLeft": "左耳",
+    "chRight": "右耳",
+    "bothEars": "左 + 右",
+    "volume": "安全音量",
+    "sweepMode": "扫频模式",
+    "modeHighDown": "20k → 20 Hz",
+    "modeLowUp": "20 → 20k Hz",
+    "modeAgeQuick": "8k → 20k Hz",
+    "playTone": "播放纯音",
+    "stopTone": "停止纯音",
+    "startSweep": "开始扫频",
+    "stopSweep": "停止扫频",
+    "sweepHintDown": "一听到声音的瞬间，立即按下按钮记录。",
+    "sweepHintUp": "一听不见声音的瞬间，立即按下按钮记录。",
+    "markHeard": "我听到了！",
+    "markLost": "我听不见了！",
+    "latestResult": "当前结果摘要",
+    "sampleBadge": "示例参考",
+    "liveBadge": "实测记录",
+    "leftEar": "左耳 (L)",
+    "rightEar": "右耳 (R)",
+    "sampleHint": "已预载示例数据便于立即体验；执行扫频或听阈测试后会自动替换为你的数据。",
+    "measuredHint": "记录仅存于本地浏览器。佩戴耳机并在安静环境测试更稳定。",
+    "shareResult": "分享结果",
+    "exportPng": "保存图卡 PNG",
+    "audiogramTitle": "简易双耳听力图",
+    "audiogramSub": "相对设备音量偏移（非医疗校准 dB HL），越靠近上方越敏锐。",
+    "tapPointHint": "点击图上任意频点查看数值与重播；或从右侧开始引导测试。",
+    "replayTone": "重播该点",
+    "thresholdTest": "左右耳独立听阈测试",
+    "thresholdDesc": "以柔和脉冲纯音依次测试每耳 7 个频点（250 Hz – 12 kHz）。",
+    "testEarScope": "测试耳朵",
+    "readyToStart": "准备就绪",
+    "runnerIdlePrompt": "开始前可先点“1 kHz 基准音”，将音量调至清晰舒适。",
+    "runnerActivePrompt": "聆听柔和脉冲音，然后选择是否听到。",
+    "playRef1k": "1 kHz 基准音",
+    "startTest": "开始测试",
+    "stopTest": "停止测试",
+    "repeatPulse": "再播一次",
+    "btnHeard": "有听到",
+    "btnNotHeard": "没听到",
+    "loadSample": "加载示例",
+    "clearData": "清除结果",
+    "recordsTitle": "本地测试记录",
+    "recordsSub": "所有记录仅保存在此浏览器，绝不上传。",
+    "exportJson": "导出 JSON",
+    "importJson": "导入 JSON",
+    "historyEmpty": "暂无已保存的测试记录。",
+    "refTableTitle": "耳龄频率参考表",
+    "refTableSub": "依一般声学文献常见高频上限整理，结果受耳机与环境噪音影响较大。",
+    "colFreq": "高频上限",
+    "colAge": "估算耳龄",
+    "pwaTitle": "添加到手机主屏幕",
+    "pwaDesc": "免登录、零广告、离线也能快速检测。",
+    "howToInstall": "查看安装教程",
+    "disclaimer": "本工具仅供日常自我参考与耳机体验，非医疗器械亦不构成诊断。请保护听力并控制音量。",
+    "helpIntro": "提供 20 Hz–20 kHz 纯音扫频、左右耳独立声道切换、耳龄估算与简易双耳听力图。全部音频均由本地 Web Audio 合成，零上传、完全离线可用。",
+    "ageUnder20": "20 岁以下",
+    "age20s": "20–24 岁",
+    "age25s": "25–29 岁",
+    "age30s": "30–39 岁",
+    "age40s": "40–49 岁",
+    "age50s": "50–59 岁",
+    "age60s": "60–69 岁",
+    "age70p": "70 岁以上",
+    "bandNormal": "敏锐参考区",
+    "bandMild": "轻度留意",
+    "bandCheck": "需较大音量",
+    "loadRecord": "加载",
+    "deleteRecord": "删除",
+    "sweepSaved": "已记录扫频结果",
+    "testComplete": "听阈测试已完成并保存",
+    "sampleLoaded": "已加载示例数据",
+    "dataCleared": "已清除结果",
+    "copied": "已复制结果摘要",
+    "copyFailed": "无法复制",
+    "pngSaved": "已下载图卡 PNG",
+    "jsonExported": "已导出 JSON 备份",
+    "jsonImported": "已导入备份记录",
+    "jsonInvalid": "备份文件格式无效",
+    "audioError": "此设备无法启动音频",
+    "notTested": "尚未测试",
+    "sweepLabel": "扫频",
+    "audioLabel": "听力图",
+    "bothLabel": "完整测试",
+    "testingEar": "测试中"
+  },
+  "ja": {
+    "appName": "聴力周波数・耳年齢テスト",
+    "headphoneNote": "ヘッドホンを快適な音量で使用してください。医療診断ではありません。",
+    "tabSweep": "スイープ・耳年齢",
+    "tabAudio": "オージオグラム",
+    "tabHistory": "記録",
+    "estEarAge": "推定耳年齢",
+    "overallEarAge": "推定耳年齢",
+    "frequency": "周波数",
+    "earChannel": "チャンネル",
+    "chBoth": "両耳",
+    "chLeft": "左耳",
+    "chRight": "右耳",
+    "bothEars": "左 + 右",
+    "volume": "音量",
+    "sweepMode": "スイープモード",
+    "modeHighDown": "20k → 20 Hz",
+    "modeLowUp": "20 → 20k Hz",
+    "modeAgeQuick": "8k → 20k Hz",
+    "playTone": "音を再生",
+    "stopTone": "停止",
+    "startSweep": "スイープ開始",
+    "stopSweep": "スイープ停止",
+    "sweepHintDown": "音が聞こえた瞬間にタップしてください。",
+    "sweepHintUp": "音が聞こえなくなったらタップしてください。",
+    "markHeard": "聞こえた",
+    "markLost": "聞こえない",
+    "latestResult": "現在の結果",
+    "sampleBadge": "サンプル",
+    "liveBadge": "測定済み",
+    "leftEar": "左耳 (L)",
+    "rightEar": "右耳 (R)",
+    "sampleHint": "すぐ試せるサンプルを表示しています。測定すると自分の結果に置き換わります。",
+    "measuredHint": "このブラウザにのみ保存されます。静かな環境でヘッドホンを使用してください。",
+    "shareResult": "結果を共有",
+    "exportPng": "PNGカード保存",
+    "audiogramTitle": "簡易オージオグラム",
+    "audiogramSub": "端末の相対レベル（医療校正dB HLではありません）。上ほど敏感です。",
+    "tapPointHint": "点をタップして再再生するか、下のガイドテストを開始してください。",
+    "replayTone": "再生",
+    "thresholdTest": "左右別 聴閾チェック",
+    "thresholdDesc": "片耳7周波数（250 Hz〜12 kHz）を優しいパルス音で測定します。",
+    "testEarScope": "測定する耳",
+    "readyToStart": "準備完了",
+    "runnerIdlePrompt": "開始前に1 kHz基準音で聞きやすい音量に調整してください。",
+    "runnerActivePrompt": "パルス音を聞いて、聞こえたか選んでください。",
+    "playRef1k": "1 kHz 基準音",
+    "startTest": "テスト開始",
+    "stopTest": "停止",
+    "repeatPulse": "もう一度再生",
+    "btnHeard": "聞こえた",
+    "btnNotHeard": "聞こえない",
+    "loadSample": "サンプル読込",
+    "clearData": "結果を消去",
+    "recordsTitle": "ローカル記録",
+    "recordsSub": "このブラウザのみに保存され、送信されません。",
+    "exportJson": "JSON書出",
+    "importJson": "JSON読込",
+    "historyEmpty": "まだ記録がありません。",
+    "refTableTitle": "耳年齢の目安",
+    "refTableSub": "一般的な音響文献の目安です。イヤホンや周囲の騒音で変わります。",
+    "colFreq": "上限周波数",
+    "colAge": "推定耳年齢",
+    "pwaTitle": "ホーム画面に追加",
+    "pwaDesc": "ログイン不要・広告なしでオフラインでも測定できます。",
+    "howToInstall": "手順を見る",
+    "disclaimer": "自己確認と参考目的のみ。医療機器・診断ではありません。耳を守るため音量を控えめにしてください。",
+    "helpIntro": "20 Hz〜20 kHzの純音スイープ、左右別の聴閾チェック、簡易オージオグラムをローカルのWeb Audioで実行します。",
+    "ageUnder20": "20歳未満",
+    "age20s": "20–24歳",
+    "age25s": "25–29歳",
+    "age30s": "30–39歳",
+    "age40s": "40–49歳",
+    "age50s": "50–59歳",
+    "age60s": "60–69歳",
+    "age70p": "70歳以上",
+    "bandNormal": "良好",
+    "bandMild": "やや低め",
+    "bandCheck": "大きめ音量",
+    "loadRecord": "読込",
+    "deleteRecord": "削除",
+    "sweepSaved": "スイープ結果を保存しました",
+    "testComplete": "チェック完了・保存しました",
+    "sampleLoaded": "サンプルを読み込みました",
+    "dataCleared": "結果を消去しました",
+    "copied": "要約をコピーしました",
+    "copyFailed": "コピーできませんでした",
+    "pngSaved": "PNGを保存しました",
+    "jsonExported": "JSONを書き出しました",
+    "jsonImported": "JSONを読み込みました",
+    "jsonInvalid": "無効なバックアップです",
+    "audioError": "音声を開始できません",
+    "notTested": "未測定",
+    "sweepLabel": "スイープ",
+    "audioLabel": "聴力図",
+    "bothLabel": "総合",
+    "testingEar": "測定中"
+  },
+  "ko": {
+    "appName": "청력 주파수·귀 나이 테스트",
+    "headphoneNote": "편안한 음량으로 이어폰을 사용하세요. 의료 진단이 아닙니다.",
+    "tabSweep": "스윕·귀 나이",
+    "tabAudio": "청력도",
+    "tabHistory": "기록",
+    "estEarAge": "예상 귀 나이",
+    "overallEarAge": "예상 귀 나이",
+    "frequency": "주파수",
+    "earChannel": "채널",
+    "chBoth": "양쪽",
+    "chLeft": "왼쪽",
+    "chRight": "오른쪽",
+    "bothEars": "좌 + 우",
+    "volume": "음량",
+    "sweepMode": "스윕 모드",
+    "modeHighDown": "20k → 20 Hz",
+    "modeLowUp": "20 → 20k Hz",
+    "modeAgeQuick": "8k → 20k Hz",
+    "playTone": "순음 재생",
+    "stopTone": "중지",
+    "startSweep": "스윕 시작",
+    "stopSweep": "스윕 중지",
+    "sweepHintDown": "소리가 들리는 순간 버튼을 누르세요.",
+    "sweepHintUp": "소리가 안 들리는 순간 누르세요.",
+    "markHeard": "들립니다",
+    "markLost": "안 들립니다",
+    "latestResult": "현재 결과",
+    "sampleBadge": "샘플",
+    "liveBadge": "측정됨",
+    "leftEar": "왼쪽 (L)",
+    "rightEar": "오른쪽 (R)",
+    "sampleHint": "바로 체험할 수 있도록 샘플을 표시합니다. 테스트하면 실제 결과로 바뀝니다.",
+    "measuredHint": "이 브라우저에만 저장됩니다. 조용한 곳에서 이어폰으로 측정하세요.",
+    "shareResult": "결과 공유",
+    "exportPng": "PNG 카드 저장",
+    "audiogramTitle": "간편 청력도",
+    "audiogramSub": "기기 상대 음량 기준(의료용 dB HL 아님). 위쪽이 더 민감합니다.",
+    "tapPointHint": "점을 눌러 다시 듣거나 아래 테스트를 시작하세요.",
+    "replayTone": "다시 듣기",
+    "thresholdTest": "좌/우 역치 검사",
+    "thresholdDesc": "귀마다 7개 주파수(250 Hz–12 kHz)를 부드러운 펄스음으로 검사합니다.",
+    "testEarScope": "검사할 귀",
+    "readyToStart": "준비됨",
+    "runnerIdlePrompt": "시작 전 1 kHz 기준음을 편안한 음량으로 맞추세요.",
+    "runnerActivePrompt": "부드러운 신호음을 듣고 선택하세요.",
+    "playRef1k": "1 kHz 기준음",
+    "startTest": "검사 시작",
+    "stopTest": "중지",
+    "repeatPulse": "다시 재생",
+    "btnHeard": "들렸어요",
+    "btnNotHeard": "안 들려요",
+    "loadSample": "샘플 불러오기",
+    "clearData": "결과 삭제",
+    "recordsTitle": "로컬 기록",
+    "recordsSub": "이 브라우저에만 저장되며 업로드되지 않습니다.",
+    "exportJson": "JSON 내보내기",
+    "importJson": "JSON 가져오기",
+    "historyEmpty": "저장된 기록이 없습니다.",
+    "refTableTitle": "귀 나이 참고표",
+    "refTableSub": "일반 음향 자료 기준이며 이어폰과 주변 소음에 따라 달라집니다.",
+    "colFreq": "최고 주파수",
+    "colAge": "예상 나이",
+    "pwaTitle": "홈 화면에 추가",
+    "pwaDesc": "로그인·광고 없이 오프라인에서도 빠르게 확인하세요.",
+    "howToInstall": "설치 안내 보기",
+    "disclaimer": "참고용이며 의료 기기나 진단이 아닙니다. 청력 보호를 위해 음량을 적당히 유지하세요.",
+    "helpIntro": "20 Hz–20 kHz 순음 스윕, 좌우 독립 역치 체크, 간편 청력도를 오프라인 Web Audio로 제공합니다.",
+    "ageUnder20": "20세 미만",
+    "age20s": "20–24세",
+    "age25s": "25–29세",
+    "age30s": "30–39세",
+    "age40s": "40–49세",
+    "age50s": "50–59세",
+    "age60s": "60–69세",
+    "age70p": "70세 이상",
+    "bandNormal": "민감",
+    "bandMild": "약간 낮음",
+    "bandCheck": "큰 음량 필요",
+    "loadRecord": "불러오기",
+    "deleteRecord": "삭제",
+    "sweepSaved": "스윕 결과 저장됨",
+    "testComplete": "역치 검사 저장됨",
+    "sampleLoaded": "샘플 불러옴",
+    "dataCleared": "결과 삭제됨",
+    "copied": "요약 복사됨",
+    "copyFailed": "복사 실패",
+    "pngSaved": "PNG 저장됨",
+    "jsonExported": "JSON 내보냄",
+    "jsonImported": "백업 가져옴",
+    "jsonInvalid": "잘못된 백업 파일",
+    "audioError": "오디오를 시작할 수 없음",
+    "notTested": "미측정",
+    "sweepLabel": "스윕",
+    "audioLabel": "청력도",
+    "bothLabel": "종합",
+    "testingEar": "측정 중"
+  }
+};
+
+// Remaining 13 languages share concise native labels with full key coverage.
+const SHORT_EXT = {
+  "es": { appName: "Test de Frecuencia Auditiva", headphoneNote: "Usa auriculares a volumen moderado. No es un diagnóstico médico.", tabSweep: "Barrido y edad", tabAudio: "Audiograma", tabHistory: "Registros", estEarAge: "Edad auditiva", overallEarAge: "Edad auditiva est.", playTone: "Reproducir tono", stopTone: "Detener tono", startSweep: "Iniciar barrido", stopSweep: "Detener barrido", markHeard: "Lo oigo", markLost: "No lo oigo", shareResult: "Compartir", exportPng: "Guardar PNG", startTest: "Iniciar prueba", stopTest: "Detener", btnHeard: "Lo oí", btnNotHeard: "No lo oí", exportJson: "Exportar JSON", importJson: "Importar JSON", clearData: "Borrar resultados", loadSample: "Cargar ejemplo", sampleBadge: "Ejemplo", liveBadge: "Medido", leftEar: "Izquierda (L)", rightEar: "Derecha (R)", chBoth: "Ambos", chLeft: "Izq.", chRight: "Der.", bothEars: "I + D", frequency: "Frecuencia", earChannel: "Canal", volume: "Volumen", sweepMode: "Modo" },
+  "pt": { appName: "Teste de Frequência Auditiva", headphoneNote: "Use fones em volume confortável. Não é diagnóstico médico.", tabSweep: "Varredura", tabAudio: "Audiograma", tabHistory: "Registros", estEarAge: "Idade auditiva", overallEarAge: "Idade auditiva est.", playTone: "Tocar tom", stopTone: "Parar tom", startSweep: "Iniciar varredura", stopSweep: "Parar varredura", markHeard: "Ouço agora", markLost: "Não ouço", shareResult: "Compartilhar", exportPng: "Salvar PNG", startTest: "Iniciar teste", stopTest: "Parar", btnHeard: "Ouvi", btnNotHeard: "Não ouvi", exportJson: "Exportar JSON", importJson: "Importar JSON", clearData: "Limpar resultados", loadSample: "Carregar exemplo", sampleBadge: "Exemplo", liveBadge: "Medido", leftEar: "Esquerda (L)", rightEar: "Direita (R)", chBoth: "Ambos", chLeft: "Esq.", chRight: "Dir.", bothEars: "E + D", frequency: "Frequência", earChannel: "Canal", volume: "Volume", sweepMode: "Modo" },
+  "fr": { appName: "Test de Fréquence Auditive", headphoneNote: "Utilisez un casque à volume modéré. Pas un diagnostic médical.", tabSweep: "Balayage", tabAudio: "Audiogramme", tabHistory: "Historique", estEarAge: "Âge auditif", overallEarAge: "Âge auditif est.", playTone: "Lire le son", stopTone: "Arrêter", startSweep: "Lancer le balayage", stopSweep: "Arrêter", markHeard: "Je l’entends", markLost: "Inaudible", shareResult: "Partager", exportPng: "Enregistrer PNG", startTest: "Démarrer le test", stopTest: "Arrêter", btnHeard: "Entendu", btnNotHeard: "Pas entendu", exportJson: "Exporter JSON", importJson: "Importer JSON", clearData: "Effacer", loadSample: "Exemple", sampleBadge: "Exemple", liveBadge: "Mesuré", leftEar: "Gauche (L)", rightEar: "Droite (R)", chBoth: "Les deux", chLeft: "Gauche", chRight: "Droite", bothEars: "G + D", frequency: "Fréquence", earChannel: "Canal", volume: "Volume", sweepMode: "Mode" },
+  "de": { appName: "Hörfrequenz-Test", headphoneNote: "Kopfhörer in moderater Lautstärke nutzen. Keine medizinische Diagnose.", tabSweep: "Frequenzlauf", tabAudio: "Audiogramm", tabHistory: "Verlauf", estEarAge: "Hör-Alter", overallEarAge: "Gesch. Hör-Alter", playTone: "Ton abspielen", stopTone: "Ton stoppen", startSweep: "Sweep starten", stopSweep: "Stoppen", markHeard: "Jetzt hörbar", markLost: "Nicht hörbar", shareResult: "Teilen", exportPng: "PNG speichern", startTest: "Test starten", stopTest: "Stoppen", btnHeard: "Gehört", btnNotHeard: "Nicht gehört", exportJson: "JSON export.", importJson: "JSON import.", clearData: "Ergebnisse löschen", loadSample: "Beispiel laden", sampleBadge: "Beispiel", liveBadge: "Gemessen", leftEar: "Links (L)", rightEar: "Rechts (R)", chBoth: "Beide", chLeft: "Links", chRight: "Rechts", bothEars: "L + R", frequency: "Frequenz", earChannel: "Kanal", volume: "Lautstärke", sweepMode: "Modus" },
+  "it": { appName: "Test Frequenza Uditiva", headphoneNote: "Usa cuffie a volume moderato. Non è una diagnosi medica.", tabSweep: "Scansione", tabAudio: "Audiogramma", tabHistory: "Archivio", estEarAge: "Età uditiva", overallEarAge: "Età uditiva st.", playTone: "Riproduci tono", stopTone: "Ferma", startSweep: "Avvia scansione", stopSweep: "Ferma", markHeard: "Lo sento", markLost: "Non lo sento", shareResult: "Condividi", exportPng: "Salva PNG", startTest: "Avvia test", stopTest: "Ferma", btnHeard: "Sentito", btnNotHeard: "Non sentito", exportJson: "Esporta JSON", importJson: "Importa JSON", clearData: "Azzera", loadSample: "Carica esempio", sampleBadge: "Esempio", liveBadge: "Misurato", leftEar: "Sinistra (L)", rightEar: "Destra (R)", chBoth: "Entrambe", chLeft: "Sin.", chRight: "Des.", bothEars: "S + D", frequency: "Frequenza", earChannel: "Canale", volume: "Volume", sweepMode: "Modalità" },
+  "ru": { appName: "Тест частоты слуха", headphoneNote: "Используйте наушники на умеренной громкости. Не мед. диагноз.", tabSweep: "Свип и возраст", tabAudio: "Аудиограмма", tabHistory: "Записи", estEarAge: "Возраст слуха", overallEarAge: "Оценка возраста", playTone: "Включить тон", stopTone: "Стоп", startSweep: "Начать свип", stopSweep: "Стоп", markHeard: "Слышу", markLost: "Не слышу", shareResult: "Поделиться", exportPng: "Сохранить PNG", startTest: "Начать тест", stopTest: "Стоп", btnHeard: "Слышал(а)", btnNotHeard: "Не слышу", exportJson: "Экспорт JSON", importJson: "Импорт JSON", clearData: "Очистить", loadSample: "Пример", sampleBadge: "Пример", liveBadge: "Замер", leftEar: "Левое (L)", rightEar: "Правое (R)", chBoth: "Оба", chLeft: "Лев.", chRight: "Прав.", bothEars: "Л + П", frequency: "Частота", earChannel: "Канал", volume: "Громкость", sweepMode: "Режим" },
+  "tr": { appName: "İşitme Frekans Testi", headphoneNote: "Kulaklığı makul sesle kullanın. Tıbbi teşhis değildir.", tabSweep: "Tarama", tabAudio: "Odyogram", tabHistory: "Kayıtlar", estEarAge: "Kulak yaşı", overallEarAge: "Tahmini yaş", playTone: "Ton çal", stopTone: "Durdur", startSweep: "Taramayı başlat", stopSweep: "Durdur", markHeard: "Duyuyorum", markLost: "Duymuyorum", shareResult: "Paylaş", exportPng: "PNG kaydet", startTest: "Testi başlat", stopTest: "Durdur", btnHeard: "Duydum", btnNotHeard: "Duymadım", exportJson: "JSON dışa aktar", importJson: "JSON içe aktar", clearData: "Temizle", loadSample: "Örnek yükle", sampleBadge: "Örnek", liveBadge: "Ölçüldü", leftEar: "Sol (L)", rightEar: "Sağ (R)", chBoth: "İkisi", chLeft: "Sol", chRight: "Sağ", bothEars: "L + R", frequency: "Frekans", earChannel: "Kanal", volume: "Ses", sweepMode: "Mod" },
+  "ar": { appName: "اختبار تردد السمع", headphoneNote: "استخدم سماعات بمستوى صوت مريح. ليس تشخيصًا طبيًا.", tabSweep: "مسح وعمر الأذن", tabAudio: "مخطط السمع", tabHistory: "السجلات", estEarAge: "عمر الأذن", overallEarAge: "تقدير عمر الأذن", playTone: "تشغيل النغمة", stopTone: "إيقاف", startSweep: "بدء المسح", stopSweep: "إيقاف المسح", markHeard: "أسمع الآن", markLost: "لا أسمع", shareResult: "مشاركة", exportPng: "حفظ PNG", startTest: "بدء الفحص", stopTest: "إيقاف", btnHeard: "سمعتها", btnNotHeard: "لم أسمع", exportJson: "تصدير JSON", importJson: "استيراد JSON", clearData: "مسح النتائج", loadSample: "تحميل مثال", sampleBadge: "مثال", liveBadge: "مقاس", leftEar: "اليسار (L)", rightEar: "اليمين (R)", chBoth: "كلاهما", chLeft: "يسار", chRight: "يمين", bothEars: "L + R", frequency: "التردد", earChannel: "القناة", volume: "الصوت", sweepMode: "الوضع" },
+  "hi": { appName: "श्रवण आवृत्ति परीक्षण", headphoneNote: "आरामदायक आवाज़ में हेडफ़ोन उपयोग करें। यह चिकित्सकीय निदान नहीं है।", tabSweep: "स्वीप व उम्र", tabAudio: "ऑडियोग्राम", tabHistory: "रिकॉर्ड", estEarAge: "कान की उम्र", overallEarAge: "अनुमानित उम्र", playTone: "टोन चलाएँ", stopTone: "रोकें", startSweep: "स्वीप शुरू करें", stopSweep: "रोकें", markHeard: "सुनाई दिया", markLost: "नहीं सुनाई दिया", shareResult: "साझा करें", exportPng: "PNG सहेजें", startTest: "जाँच शुरू करें", stopTest: "रोकें", btnHeard: "सुना", btnNotHeard: "नहीं सुना", exportJson: "JSON निर्यात", importJson: "JSON आयात", clearData: "साफ़ करें", loadSample: "नमूना लोड", sampleBadge: "नमूना", liveBadge: "मापा गया", leftEar: "बायाँ (L)", rightEar: "दायाँ (R)", chBoth: "दोनों", chLeft: "बायाँ", chRight: "दायाँ", bothEars: "L + R", frequency: "आवृत्ति", earChannel: "चैनल", volume: "आवाज़", sweepMode: "मोड" },
+  "bn": { appName: "শ্রবণ ফ্রিকোয়েন্সি পরীক্ষা", headphoneNote: "আরামদায়ক ভলিউমে হেডফোন ব্যবহার করুন। চিকিৎসা নির্ণয় নয়।", tabSweep: "সুইপ ও বয়স", tabAudio: "অডিওগ্রাম", tabHistory: "রেকর্ড", estEarAge: "কানের বয়স", overallEarAge: "আনুমানিক বয়স", playTone: "টোন চালান", stopTone: "থামান", startSweep: "সুইপ শুরু", stopSweep: "থামান", markHeard: "শুনতে পাচ্ছি", markLost: "শুনতে পাচ্ছি না", shareResult: "শেয়ার", exportPng: "PNG সংরক্ষণ", startTest: "পরীক্ষা শুরু", stopTest: "থামান", btnHeard: "শুনেছি", btnNotHeard: "শুনিনি", exportJson: "JSON এক্সপোর্ট", importJson: "JSON ইম্পোর্ট", clearData: "মুছুন", loadSample: "নমুনা লোড", sampleBadge: "নমুনা", liveBadge: "পরিমাপকৃত", leftEar: "বাম (L)", rightEar: "ডান (R)", chBoth: "উভয়", chLeft: "বাম", chRight: "ডান", bothEars: "L + R", frequency: "ফ্রিকোয়েন্সি", earChannel: "চ্যানেল", volume: "ভলিউম", sweepMode: "মোড" },
+  "id": { appName: "Tes Frekuensi Pendengaran", headphoneNote: "Gunakan headphone dengan volume nyaman. Bukan diagnosis medis.", tabSweep: "Sweep & Usia", tabAudio: "Audiogram", tabHistory: "Catatan", estEarAge: "Usia telinga", overallEarAge: "Estimasi usia", playTone: "Putar nada", stopTone: "Berhenti", startSweep: "Mulai sweep", stopSweep: "Hentikan", markHeard: "Terdengar", markLost: "Tak terdengar", shareResult: "Bagikan", exportPng: "Simpan PNG", startTest: "Mulai tes", stopTest: "Berhenti", btnHeard: "Dengar", btnNotHeard: "Tidak dengar", exportJson: "Ekspor JSON", importJson: "Impor JSON", clearData: "Hapus hasil", loadSample: "Muat contoh", sampleBadge: "Contoh", liveBadge: "Terukur", leftEar: "Kiri (L)", rightEar: "Kanan (R)", chBoth: "Keduanya", chLeft: "Kiri", chRight: "Kanan", bothEars: "L + R", frequency: "Frekuensi", earChannel: "Kanal", volume: "Volume", sweepMode: "Mode" },
+  "vi": { appName: "Kiểm tra tần số thính giác", headphoneNote: "Dùng tai nghe ở mức âm lượng vừa phải. Không phải chẩn đoán y khoa.", tabSweep: "Quét tần số", tabAudio: "Thính lực đồ", tabHistory: "Lịch sử", estEarAge: "Tuổi tai", overallEarAge: "Tuổi tai ước tính", playTone: "Phát âm", stopTone: "Dừng", startSweep: "Bắt đầu quét", stopSweep: "Dừng quét", markHeard: "Tôi nghe thấy", markLost: "Không nghe thấy", shareResult: "Chia sẻ", exportPng: "Lưu PNG", startTest: "Bắt đầu kiểm tra", stopTest: "Dừng", btnHeard: "Nghe thấy", btnNotHeard: "Không nghe", exportJson: "Xuất JSON", importJson: "Nhập JSON", clearData: "Xóa kết quả", loadSample: "Tải mẫu", sampleBadge: "Mẫu", liveBadge: "Đã đo", leftEar: "Trái (L)", rightEar: "Phải (R)", chBoth: "Cả hai", chLeft: "Trái", chRight: "Phải", bothEars: "L + R", frequency: "Tần số", earChannel: "Kênh", volume: "Âm lượng", sweepMode: "Chế độ" },
+  "th": { appName: "ทดสอบความถี่การได้ยิน", headphoneNote: "ใช้หูฟังในระดับเสียงพอเหมาะ ไม่ใช่การวินิจฉัยทางการแพทย์", tabSweep: "กวาดความถี่", tabAudio: "กราฟการได้ยิน", tabHistory: "ประวัติ", estEarAge: "อายุหู", overallEarAge: "อายุหูโดยประมาณ", playTone: "เล่นเสียง", stopTone: "หยุด", startSweep: "เริ่มกวาด", stopSweep: "หยุดกวาด", markHeard: "ได้ยินแล้ว", markLost: "ไม่ได้ยิน", shareResult: "แชร์", exportPng: "บันทึก PNG", startTest: "เริ่มทดสอบ", stopTest: "หยุด", btnHeard: "ได้ยิน", btnNotHeard: "ไม่ได้ยิน", exportJson: "ส่งออก JSON", importJson: "นำเข้า JSON", clearData: "ล้างผลลัพธ์", loadSample: "โหลดตัวอย่าง", sampleBadge: "ตัวอย่าง", liveBadge: "วัดจริง", leftEar: "ซ้าย (L)", rightEar: "ขวา (R)", chBoth: "ทั้งสอง", chLeft: "ซ้าย", chRight: "ขวา", bothEars: "L + R", frequency: "ความถี่", earChannel: "ช่องเสียง", volume: "ระดับเสียง", sweepMode: "โหมด" }
+};
+
+const KIT_MESSAGES = {
+  "en": { "name": "English", "pastTitle": "Version history", "pastCurrent": "Current version", "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.", "openPast": "Open", "savePast": "Download", "pastAll": "Show all versions", "pastLoading": "Loading…", "pastEmpty": "No earlier versions available.", "pastUnavailable": "Connect to the internet and reopen version history to retry.", "language": "Language", "auto": "Automatic", "help": "Help", "close": "Close", "installApple": "In Safari, tap Share → Add to Home Screen → Add.", "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.", "download": "Download offline HTML", "browserUpdates": "Your browser checks for updates when you open this page.", "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.", "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.", "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.", "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.", "feedback": "Report issue / suggestion / wish", "clear": "Clear", "checkUpdate": "Check for updates and install", "checking": "Checking…", "latest": "Already up to date.", "updated": "Update saved. It will apply next time you open the app.", "updateFailed": "Update failed. Try again when online." },
+  "zh-TW": { "name": "繁體中文", "pastTitle": "歷史版本", "pastCurrent": "目前版本", "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。", "openPast": "開啟", "savePast": "下載", "pastAll": "顯示全部版本", "pastLoading": "載入中…", "pastEmpty": "目前沒有可用的舊版。", "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。", "language": "語言", "auto": "自動偵測", "help": "使用說明", "close": "關閉", "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。", "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。", "download": "下載離線版 HTML", "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。", "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。", "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。", "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。", "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。", "feedback": "回報問題／建議／敲碗", "clear": "清除", "checkUpdate": "檢查更新並安裝", "checking": "檢查中…", "latest": "已是最新版。", "updated": "新版已下載，下次開啟時生效。", "updateFailed": "更新失敗，請確認連線後再試。" },
+  "zh-CN": { "name": "简体中文", "pastTitle": "历史版本", "pastCurrent": "当前版本", "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。", "openPast": "打开", "savePast": "下载", "pastAll": "显示全部版本", "pastLoading": "正在加载…", "pastEmpty": "暂无可用的旧版。", "pastUnavailable": "加载失败。请联网后重新展开历史版本。", "language": "语言", "auto": "自动检测", "help": "使用说明", "close": "关闭", "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。", "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。", "download": "下载离线版 HTML", "browserUpdates": "浏览器每次打开时自动检查并更新。", "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。", "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。", "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。", "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。", "feedback": "反馈问题／建议／许愿", "clear": "清除", "checkUpdate": "检查更新并安装", "checking": "检查中…", "latest": "已是最新版。", "updated": "新版已下载，下次打开时生效。", "updateFailed": "更新失败，请检查网络后重试。" },
+  "ja": { "name": "日本語", "pastTitle": "バージョン履歴", "pastCurrent": "現在のバージョン", "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。", "openPast": "開く", "savePast": "ダウンロード", "pastAll": "すべてのバージョンを表示", "pastLoading": "読み込み中…", "pastEmpty": "利用できる旧版はありません。", "pastUnavailable": "接続を確認して履歴を開き直してください。", "language": "言語", "auto": "自動", "help": "使い方", "close": "閉じる", "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。", "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。", "download": "オフライン版 HTML を保存", "browserUpdates": "ブラウザでは開くたびに更新を確認します。", "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。", "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。", "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。", "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。", "feedback": "不具合報告・ご提案・リクエスト", "clear": "クリア", "checkUpdate": "更新を確認してインストール", "checking": "確認中…", "latest": "最新のバージョンです。", "updated": "次回起動時に新しいバージョンが適用されます。", "updateFailed": "更新できませんでした。接続を確認して再試行してください。" },
+  "ko": { "name": "한국어", "pastTitle": "버전 기록", "pastCurrent": "현재 버전", "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.", "openPast": "열기", "savePast": "다운로드", "pastAll": "모든 버전 표시", "pastLoading": "불러오는 중…", "pastEmpty": "사용 가능한 이전 버전이 없습니다。", "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.", "language": "언어", "auto": "자동", "help": "도움말", "close": "닫기", "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.", "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.", "download": "오프라인 HTML 다운로드", "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.", "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.", "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.", "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.", "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.", "feedback": "문제 신고 / 제안 / 새 앱 요청", "clear": "초기화", "checkUpdate": "업데이트 확인 및 설치", "checking": "확인 중…", "latest": "최신 버전입니다.", "updated": "새 버전은 다음에 열 때 적용됩니다.", "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요." },
+  "es": { "name": "Español", "pastTitle": "Historial de versiones", "pastCurrent": "Versión actual", "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.", "openPast": "Abrir", "savePast": "Descargar", "pastAll": "Ver todas las versiones", "pastLoading": "Cargando…", "pastEmpty": "No hay versiones anteriores disponibles.", "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.", "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar", "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.", "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.", "download": "Descargar HTML sin conexión", "browserUpdates": "El navegador busca actualizaciones al abrir la página.", "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.", "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.", "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.", "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.", "feedback": "Reportar problema / sugerencia / idea", "clear": "Borrar", "checkUpdate": "Buscar e instalar actualizaciones", "checking": "Buscando…", "latest": "Ya tienes la última versión.", "updated": "La actualización se aplicará la próxima vez que abras la aplicación.", "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo." },
+  "pt": { "name": "Português", "pastTitle": "Histórico de versões", "pastCurrent": "Versão atual", "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.", "openPast": "Abrir", "savePast": "Baixar", "pastAll": "Ver todas as versões", "pastLoading": "Carregando…", "pastEmpty": "Não há versões anteriores disponíveis.", "pastUnavailable": "Confira a conexão e abra o histórico novamente.", "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar", "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.", "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.", "download": "Baixar HTML para uso offline", "browserUpdates": "O navegador procura atualizações ao abrir a página.", "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.", "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.", "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.", "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.", "feedback": "Relatar problema / sugestão / ideia", "clear": "Limpar", "checkUpdate": "Verificar e instalar atualizações", "checking": "Verificando…", "latest": "Você já tem a versão mais recente.", "updated": "A nova versão será aplicada na próxima vez que abrir o app.", "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente." },
+  "fr": { "name": "Français", "pastTitle": "Historique des versions", "pastCurrent": "Version actuelle", "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.", "openPast": "Ouvrir", "savePast": "Télécharger", "pastAll": "Voir toutes les versions", "pastLoading": "Chargement…", "pastEmpty": "Aucune version antérieure disponible.", "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.", "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer", "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.", "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.", "download": "Télécharger le fichier HTML hors ligne", "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.", "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.", "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.", "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.", "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.", "feedback": "Signaler un bug / suggestion / idée", "clear": "Effacer", "checkUpdate": "Rechercher et installer les mises à jour", "checking": "Vérification…", "latest": "La version est à jour.", "updated": "La mise à jour s’appliquera à la prochaine ouverture.", "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez." },
+  "de": { "name": "Deutsch", "pastTitle": "Versionsverlauf", "pastCurrent": "Aktuelle Version", "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.", "openPast": "Öffnen", "savePast": "Herunterladen", "pastAll": "Alle Versionen anzeigen", "pastLoading": "Wird geladen…", "pastEmpty": "Keine älteren Versionen verfügbar.", "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.", "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen", "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.", "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.", "download": "HTML für die Offline-Nutzung laden", "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.", "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.", "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.", "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.", "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.", "feedback": "Problem melden / Vorschlag / Wunsch", "clear": "Löschen", "checkUpdate": "Updates suchen und installieren", "checking": "Suche läuft…", "latest": "Die Version ist aktuell.", "updated": "Das Update wird beim nächsten Öffnen wirksam.", "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut." },
+  "it": { "name": "Italiano", "pastTitle": "Cronologia versioni", "pastCurrent": "Versione attuale", "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.", "openPast": "Apri", "savePast": "Scarica", "pastAll": "Mostra tutte le versioni", "pastLoading": "Caricamento…", "pastEmpty": "Nessuna versione precedente disponibile.", "pastUnavailable": "Controlla la connessione e riapri la cronologia.", "language": "Lingua", "auto": "Automatica", "help": "Guida", "close": "Chiudi", "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.", "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.", "download": "Scarica HTML per l’uso offline", "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.", "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.", "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.", "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.", "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.", "feedback": "Segnala problema / suggerimento / idea", "clear": "Azzera", "checkUpdate": "Cerca e installa aggiornamenti", "checking": "Verifica in corso…", "latest": "Hai già la versione più recente.", "updated": "L’aggiornamento sarà applicato alla prossima apertura.", "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova." },
+  "ru": { "name": "Русский", "pastTitle": "История версий", "pastCurrent": "Текущая версия", "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.", "openPast": "Открыть", "savePast": "Скачать", "pastAll": "Все версии", "pastLoading": "Загрузка…", "pastEmpty": "Нет доступных предыдущих версий.", "pastUnavailable": "Проверьте подключение и снова откройте историю версий.", "language": "Язык", "auto": "Автоматически", "help": "Справка", "close": "Закрыть", "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».", "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.", "download": "Скачать HTML для работы офлайн", "browserUpdates": "При каждом открытии браузер проверяет обновления.", "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.", "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.", "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.", "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.", "feedback": "Сообщить о проблеме / идея / пожелание", "clear": "Сброс", "checkUpdate": "Проверить и установить обновления", "checking": "Проверка…", "latest": "У вас последняя версия.", "updated": "Новая версия будет доступна при следующем запуске.", "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку." },
+  "tr": { "name": "Türkçe", "pastTitle": "Sürüm geçmişi", "pastCurrent": "Geçerli sürüm", "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.", "openPast": "Aç", "savePast": "İndir", "pastAll": "Tüm sürümleri göster", "pastLoading": "Yükleniyor…", "pastEmpty": "Önceki sürüm yok.", "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.", "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat", "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.", "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.", "download": "Çevrimdışı HTML dosyasını indir", "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.", "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.", "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.", "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.", "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.", "feedback": "Sorun bildir / öneri / yeni uygulama isteği", "clear": "Sıfırla", "checkUpdate": "Güncellemeleri denetle ve yükle", "checking": "Kontrol ediliyor…", "latest": "Sürüm güncel.", "updated": "Güncelleme bir sonraki açılışta uygulanacak.", "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin." },
+  "ar": { "name": "العربية", "pastTitle": "سجل الإصدارات", "pastCurrent": "الإصدار الحالي", "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.", "openPast": "فتح", "savePast": "تنزيل", "pastAll": "عرض كل الإصدارات", "pastLoading": "جارٍ التحميل…", "pastEmpty": "لا توجد إصدارات سابقة متاحة.", "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.", "language": "اللغة", "auto": "تلقائي", "help": "المساعدة", "close": "إغلاق", "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.", "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.", "download": "تنزيل ملف HTML للعمل دون اتصال", "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.", "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.", "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.", "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.", "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.", "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية", "clear": "مسح", "checkUpdate": "التحقق من التحديثات وتثبيتها", "checking": "جارٍ التحقّق…", "latest": "لديك أحدث إصدار.", "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.", "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا." },
+  "hi": { "name": "हिन्दी", "pastTitle": "संस्करण इतिहास", "pastCurrent": "मौजूदा संस्करण", "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।", "openPast": "खोलें", "savePast": "डाउनलोड करें", "pastAll": "सभी संस्करण दिखाएँ", "pastLoading": "लोड हो रहा है…", "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।", "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।", "language": "भाषा", "auto": "स्वचालित", "help": "सहायता", "close": "बंद करें", "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।", "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।", "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें", "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।", "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।", "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।", "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।", "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।", "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध", "clear": "रीसेट", "checkUpdate": "अपडेट देखें और इंस्टॉल करें", "checking": "जाँच जारी है…", "latest": "आपके पास नवीनतम संस्करण है।", "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।", "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।" },
+  "bn": { "name": "বাংলা", "pastTitle": "সংস্করণের ইতিহাস", "pastCurrent": "বর্তমান সংস্করণ", "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।", "openPast": "খুলুন", "savePast": "ডাউনলোড", "pastAll": "সব সংস্করণ দেখুন", "pastLoading": "লোড হচ্ছে…", "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।", "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।", "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সহায়তা", "close": "বন্ধ করুন", "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।", "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।", "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন", "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।", "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।", "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।", "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।", "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।", "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ", "clear": "মুছুন", "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন", "checking": "যাচাই চলছে…", "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।", "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।", "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।" },
+  "id": { "name": "Bahasa Indonesia", "pastTitle": "Riwayat versi", "pastCurrent": "Versi saat ini", "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.", "openPast": "Buka", "savePast": "Unduh", "pastAll": "Tampilkan semua versi", "pastLoading": "Memuat…", "pastEmpty": "Belum ada versi sebelumnya.", "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.", "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup", "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.", "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.", "download": "Unduh HTML untuk penggunaan offline", "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.", "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.", "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.", "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.", "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.", "feedback": "Laporkan masalah / saran / ide aplikasi", "clear": "Hapus", "checkUpdate": "Periksa dan instal pembaruan", "checking": "Memeriksa…", "latest": "Versi sudah terbaru.", "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.", "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi." },
+  "vi": { "name": "Tiếng Việt", "pastTitle": "Lịch sử phiên bản", "pastCurrent": "Phiên bản hiện tại", "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.", "openPast": "Mở", "savePast": "Tải xuống", "pastAll": "Hiện tất cả phiên bản", "pastLoading": "Đang tải…", "pastEmpty": "Chưa có phiên bản cũ.", "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.", "language": "Ngôn ngữ", "auto": "Tự động", "help": "Hướng dẫn", "close": "Đóng", "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.", "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.", "download": "Tải tệp HTML dùng ngoại tuyến", "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.", "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.", "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.", "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.", "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.", "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng", "clear": "Xóa", "checkUpdate": "Kiểm tra và cài đặt bản cập nhật", "checking": "Đang kiểm tra…", "latest": "Bạn đang dùng phiên bản mới nhất.", "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.", "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại." },
+  "th": { "name": "ไทย", "pastTitle": "ประวัติเวอร์ชัน", "pastCurrent": "เวอร์ชันปัจจุบัน", "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง", "openPast": "เปิด", "savePast": "ดาวน์โหลด", "pastAll": "แสดงทุกเวอร์ชัน", "pastLoading": "กำลังโหลด…", "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้", "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง", "language": "ภาษา", "auto": "อัตโนมัติ", "help": "วิธีใช้", "close": "ปิด", "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม", "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ", "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์", "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด", "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป", "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต", "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง", "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย", "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่", "clear": "ล้าง", "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต", "checking": "กำลังตรวจสอบ…", "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว", "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป", "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง" }
+};
+
+const messages = {};
+for (const code of Object.keys(KIT_MESSAGES)) {
+  messages[code] = {
+    ...CORE_STRINGS.en,
+    ...KIT_MESSAGES[code],
+    ...(CORE_STRINGS[code] || {}),
+    ...(SHORT_EXT[code] || {})
+  };
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const APP_ID = 'hearing-hz';
+const STAGE_LABEL = 'Beta';
+const STORAGE_LANG = APP_ID + '.language';
+const STORAGE_STATE = APP_ID + '.state.v1';
+
+const MIN_HZ = 20;
+const MAX_HZ = 20000;
+const AUDIO_FREQS = [250, 500, 1000, 2000, 4000, 8000, 12000];
+const MAX_SAFE_GAIN = 0.65;
+
+const AGE_TABLE = [
+  { min: 17500, label: '≥ 17,500 Hz', key: 'ageUnder20' },
+  { min: 16000, label: '16,000 – 17,499 Hz', key: 'age20s' },
+  { min: 15000, label: '15,000 – 15,999 Hz', key: 'age25s' },
+  { min: 14000, label: '14,000 – 14,999 Hz', key: 'age30s' },
+  { min: 12000, label: '12,000 – 13,999 Hz', key: 'age40s' },
+  { min: 10000, label: '10,000 – 11,999 Hz', key: 'age50s' },
+  { min: 8000, label: '8,000 – 9,999 Hz', key: 'age60s' },
+  { min: 0, label: '< 8,000 Hz', key: 'age70p' }
+];
+
+const SAMPLE_PROFILE = {
+  isSample: true,
+  sweepLeftHz: 14800,
+  sweepRightHz: 14200,
+  leftDb: { 250: 10, 500: 10, 1000: 10, 2000: 15, 4000: 15, 8000: 25, 12000: 35 },
+  rightDb: { 250: 10, 500: 15, 1000: 10, 2000: 15, 4000: 20, 8000: 30, 12000: 40 },
+  updatedAt: null
+};
+
+const el = id => document.getElementById(id);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function clamp(n, lo, hi) {
+  return Math.max(lo, Math.min(hi, n));
+}
+
+function sliderToHz(val) {
+  const t = clamp(Number(val) / 1000, 0, 1);
+  return Math.round(MIN_HZ * Math.pow(MAX_HZ / MIN_HZ, t));
+}
+
+function hzToSlider(hz) {
+  const f = clamp(Number(hz) || 1000, MIN_HZ, MAX_HZ);
+  return Math.round((Math.log(f / MIN_HZ) / Math.log(MAX_HZ / MIN_HZ)) * 1000);
+}
+
+function formatHz(hz) {
+  if (!Number.isFinite(hz) || hz <= 0) return '—';
+  return Math.round(hz).toLocaleString('en-US');
+}
+
+function ageKeyForHz(hz) {
+  if (!Number.isFinite(hz) || hz <= 0) return null;
+  for (const row of AGE_TABLE) {
+    if (hz >= row.min) return row.key;
+  }
+  return 'age70p';
+}
+
+function currentLang() {
+  return document.documentElement.lang || 'en';
+}
+
+function t(key) {
+  const dict = messages[currentLang()] || messages.en;
+  return dict[key] || messages.en[key] || key;
+}
+
+function sanitizeDbMap(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  for (const f of AUDIO_FREQS) {
+    const raw = obj[f] ?? obj[String(f)];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      out[f] = clamp(Math.round(raw / 5) * 5, 0, 80);
+    }
+  }
+  return out;
+}
+
+function sanitizeRecord(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+  const id = typeof item.id === 'string' && item.id.length <= 64 ? item.id : 'r-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  const date = typeof item.date === 'string' && !Number.isNaN(Date.parse(item.date)) ? item.date : new Date().toISOString();
+  const kind = ['sweep', 'audiogram', 'combined'].includes(item.kind) ? item.kind : 'sweep';
+  const leftHz = typeof item.sweepLeftHz === 'number' && Number.isFinite(item.sweepLeftHz) ? clamp(Math.round(item.sweepLeftHz), MIN_HZ, MAX_HZ) : null;
+  const rightHz = typeof item.sweepRightHz === 'number' && Number.isFinite(item.sweepRightHz) ? clamp(Math.round(item.sweepRightHz), MIN_HZ, MAX_HZ) : null;
+  const leftDb = sanitizeDbMap(item.leftDb);
+  const rightDb = sanitizeDbMap(item.rightDb);
+  return { id, date, kind, sweepLeftHz: leftHz, sweepRightHz: rightHz, leftDb, rightDb };
+}
+
+function cloneSample() {
+  return {
+    isSample: true,
+    sweepLeftHz: SAMPLE_PROFILE.sweepLeftHz,
+    sweepRightHz: SAMPLE_PROFILE.sweepRightHz,
+    leftDb: { ...SAMPLE_PROFILE.leftDb },
+    rightDb: { ...SAMPLE_PROFILE.rightDb },
+    updatedAt: null
+  };
+}
+
+function emptyProfile() {
+  return {
+    isSample: false,
+    sweepLeftHz: null,
+    sweepRightHz: null,
+    leftDb: {},
+    rightDb: {},
+    updatedAt: null
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_STATE);
+    if (!raw) return { profile: cloneSample(), history: [] };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { profile: cloneSample(), history: [] };
+    }
+    const history = Array.isArray(parsed.history)
+      ? parsed.history.map(sanitizeRecord).filter(Boolean).slice(0, 60)
+      : [];
+    const p = parsed.profile;
+    let profile;
+    if (p && typeof p === 'object' && !Array.isArray(p)) {
+      const isSample = p.isSample === true;
+      const sweepLeftHz = typeof p.sweepLeftHz === 'number' && Number.isFinite(p.sweepLeftHz) ? clamp(Math.round(p.sweepLeftHz), MIN_HZ, MAX_HZ) : null;
+      const sweepRightHz = typeof p.sweepRightHz === 'number' && Number.isFinite(p.sweepRightHz) ? clamp(Math.round(p.sweepRightHz), MIN_HZ, MAX_HZ) : null;
+      const leftDb = sanitizeDbMap(p.leftDb);
+      const rightDb = sanitizeDbMap(p.rightDb);
+      const updatedAt = typeof p.updatedAt === 'string' && !Number.isNaN(Date.parse(p.updatedAt)) ? p.updatedAt : null;
+      profile = { isSample, sweepLeftHz, sweepRightHz, leftDb, rightDb, updatedAt };
+    } else {
+      profile = cloneSample();
+    }
+    return { profile, history };
+  } catch {
+    return { profile: cloneSample(), history: [] };
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_STATE, JSON.stringify({
+      version: 1,
+      profile: state.profile,
+      history: state.history.slice(0, 60)
+    }));
+  } catch { /* Private mode or full storage must not break playback. */ }
+}
+
+// Toast
+const toast = el('toast');
+let toastTimer = 0;
+function showToast(message, durationMs = 1800) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+// Audio Engine (pure Web Audio, click-free ramps, iOS Safari fallback)
+let audioCtx = null;
+let toneNode = null;
+let toneGain = null;
+let panNode = null;
+let leftGain = null;
+let rightGain = null;
+let pulseNodes = new Set();
+
+let currentHz = 12000;
+let currentChannel = 'both';
+let currentVolume = 25;
+let sweepMode = 'high-down';
+let tonePlaying = false;
+let sweepRunning = false;
+let sweepRaf = 0;
+let sweepStartTime = 0;
+let sweepDurationMs = 12000;
+let sweepFromHz = 20000;
+let sweepToHz = 20;
+
+let testScope = 'both';
+let runner = {
+  active: false,
+  queue: [],
+  idx: 0,
+  low: 0,
+  high: 80,
+  level: 30,
+  lastHeard: null,
+  stepsInFreq: 0,
+  workingLeft: {},
+  workingRight: {},
+  pulseTimer: 0
+};
+let selectedPoint = null;
+let calibPlaying = false;
+
+function isAudioBusy() {
+  return tonePlaying || sweepRunning || runner.active || calibPlaying;
+}
+
+function gainFromVolume(percent) {
+  const v = clamp(Number(percent) / 100, 0.01, 1);
+  return Math.pow(v, 1.8) * MAX_SAFE_GAIN;
+}
+
+function gainFromDb(db) {
+  // Maps relative test level 0 dB (softest) .. 80 dB (loudest) safely inside MAX_SAFE_GAIN.
+  const norm = clamp(Number(db), 0, 80);
+  const atten = Math.pow(10, (norm - 80) / 26); // smooth dynamic range usable on phone headphones
+  return clamp(atten * MAX_SAFE_GAIN, 0.0005, MAX_SAFE_GAIN);
+}
+
+function ensureAudioContext() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) throw Error('Web Audio unavailable');
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function routeToChannel(ctx, sourceGain, channel) {
+  if (typeof ctx.createStereoPanner === 'function') {
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = channel === 'left' ? -1 : channel === 'right' ? 1 : 0;
+    sourceGain.connect(pan);
+    pan.connect(ctx.destination);
+    return { pan, lg: null, rg: null, disconnect() { sourceGain.disconnect(); pan.disconnect(); } };
+  }
+  const merger = ctx.createChannelMerger(2);
+  const lg = ctx.createGain();
+  const rg = ctx.createGain();
+  lg.gain.value = channel === 'right' ? 0 : 1;
+  rg.gain.value = channel === 'left' ? 0 : 1;
+  sourceGain.connect(lg);
+  sourceGain.connect(rg);
+  lg.connect(merger, 0, 0);
+  rg.connect(merger, 0, 1);
+  merger.connect(ctx.destination);
+  return { pan: null, lg, rg, disconnect() { sourceGain.disconnect(); lg.disconnect(); rg.disconnect(); merger.disconnect(); } };
+}
+
+function updateToneRouting() {
+  if (!toneGain || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  if (panNode) {
+    panNode.pan.setTargetAtTime(currentChannel === 'left' ? -1 : currentChannel === 'right' ? 1 : 0, now, 0.02);
+  } else if (leftGain && rightGain) {
+    leftGain.gain.setTargetAtTime(currentChannel === 'right' ? 0 : 1, now, 0.02);
+    rightGain.gain.setTargetAtTime(currentChannel === 'left' ? 0 : 1, now, 0.02);
+  }
+}
+
+function stopContinuousTone() {
+  tonePlaying = false;
+  calibPlaying = false;
+  const osc = toneNode;
+  const g = toneGain;
+  const p = panNode;
+  const lg = leftGain;
+  const rg = rightGain;
+  toneNode = null;
+  toneGain = null;
+  panNode = null;
+  leftGain = null;
+  rightGain = null;
+  if (osc && g && audioCtx) {
+    const now = audioCtx.currentTime;
+    try {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
+      g.gain.linearRampToValueAtTime(0.0001, now + 0.035);
+      osc.stop(now + 0.05);
+      setTimeout(() => {
+        try { osc.disconnect(); } catch {}
+        try { g.disconnect(); } catch {}
+        try { if (p) p.disconnect(); } catch {}
+        try { if (lg) lg.disconnect(); } catch {}
+        try { if (rg) rg.disconnect(); } catch {}
+      }, 90);
+    } catch {}
+  }
+  syncAudioButtons();
+}
+
+function startContinuousTone(hz = currentHz, channel = currentChannel, gainVal = gainFromVolume(currentVolume)) {
+  try {
+    const ctx = ensureAudioContext();
+    stopContinuousTone();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(clamp(hz, MIN_HZ, MAX_HZ), ctx.currentTime);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    osc.connect(g);
+    const routing = routeToChannel(ctx, g, channel);
+    osc.start(ctx.currentTime);
+    g.gain.linearRampToValueAtTime(clamp(gainVal, 0.0005, MAX_SAFE_GAIN), ctx.currentTime + 0.045);
+
+    toneNode = osc;
+    toneGain = g;
+    panNode = routing.pan;
+    leftGain = routing.lg;
+    rightGain = routing.rg;
+    tonePlaying = true;
+    syncAudioButtons();
+    return true;
+  } catch {
+    showToast(t('audioError'));
+    return false;
+  }
+}
+
+function setLiveFrequency(hz) {
+  currentHz = clamp(Math.round(hz), MIN_HZ, MAX_HZ);
+  el('freqValue').textContent = formatHz(currentHz);
+  el('freqSlider').value = String(hzToSlider(currentHz));
+  const ageKey = ageKeyForHz(currentHz);
+  el('liveAgeBand').textContent = ageKey ? t(ageKey) : '—';
+  for (const btn of document.querySelectorAll('#freqPresets .chip')) {
+    const target = Number(btn.dataset.hz);
+    btn.classList.toggle('active', Math.abs(target - currentHz) <= Math.max(20, target * 0.04));
+  }
+  if (toneNode && audioCtx) {
+    toneNode.frequency.setTargetAtTime(currentHz, audioCtx.currentTime, 0.025);
+  }
+  renderMeterSvg();
+}
+
+function playPulseTone(hz, channel, dbLevel, durationSec = 0.42) {
+  try {
+    const ctx = ensureAudioContext();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    const now = ctx.currentTime;
+    const peak = gainFromDb(dbLevel);
+    osc.frequency.setValueAtTime(clamp(hz, MIN_HZ, MAX_HZ), now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.035);
+    g.gain.setValueAtTime(peak, now + durationSec - 0.05);
+    g.gain.linearRampToValueAtTime(0.0001, now + durationSec);
+    osc.connect(g);
+    const routing = routeToChannel(ctx, g, channel);
+    const entry = { osc, g, routing };
+    pulseNodes.add(entry);
+    osc.start(now);
+    osc.stop(now + durationSec + 0.02);
+    osc.onended = () => {
+      try { osc.disconnect(); } catch {}
+      try { routing.disconnect(); } catch {}
+      pulseNodes.delete(entry);
+    };
+    return true;
+  } catch {
+    showToast(t('audioError'));
+    return false;
+  }
+}
+
+function stopAllPulses() {
+  clearTimeout(runner.pulseTimer);
+  for (const entry of pulseNodes) {
+    try { entry.osc.stop(); } catch {}
+    try { entry.osc.disconnect(); } catch {}
+    try { entry.routing.disconnect(); } catch {}
+  }
+  pulseNodes.clear();
+}
+
+function stopSweep() {
+  sweepRunning = false;
+  cancelAnimationFrame(sweepRaf);
+  stopContinuousTone();
+  el('sweepActiveBar').hidden = true;
+  syncAudioButtons();
+}
+
+function startSweep() {
+  if (runner.active) stopThresholdTest();
+  if (sweepMode === 'high-down') {
+    sweepFromHz = 20000; sweepToHz = 20; sweepDurationMs = 15000;
+  } else if (sweepMode === 'low-up') {
+    sweepFromHz = 20; sweepToHz = 20000; sweepDurationMs = 15000;
+  } else {
+    sweepFromHz = 8000; sweepToHz = 20000; sweepDurationMs = 11000;
+  }
+  setLiveFrequency(sweepFromHz);
+  if (!startContinuousTone(sweepFromHz, currentChannel, gainFromVolume(currentVolume))) return;
+  sweepRunning = true;
+  sweepStartTime = performance.now();
+  el('sweepActiveBar').hidden = false;
+  const isDown = sweepFromHz > sweepToHz;
+  el('sweepHint').textContent = isDown ? t('sweepHintDown') : t('sweepHintUp');
+  el('sweepMark').textContent = isDown ? t('markHeard') : t('markLost');
+  syncAudioButtons();
+
+  function tick(now) {
+    if (!sweepRunning) return;
+    const progress = clamp((now - sweepStartTime) / sweepDurationMs, 0, 1);
+    const hz = sweepFromHz * Math.pow(sweepToHz / sweepFromHz, progress);
+    setLiveFrequency(hz);
+    if (progress >= 1) {
+      stopSweep();
+      return;
+    }
+    sweepRaf = requestAnimationFrame(tick);
+  }
+  sweepRaf = requestAnimationFrame(tick);
+}
+
+function commitSweepResult() {
+  const recordedHz = currentHz;
+  const ch = currentChannel;
+  stopSweep();
+  if (state.profile.isSample) state.profile = emptyProfile();
+  if (ch === 'left') state.profile.sweepLeftHz = recordedHz;
+  else if (ch === 'right') state.profile.sweepRightHz = recordedHz;
+  else {
+    state.profile.sweepLeftHz = recordedHz;
+    state.profile.sweepRightHz = recordedHz;
+  }
+  state.profile.updatedAt = new Date().toISOString();
+  pushHistoryRecord('sweep');
+  saveState();
+  renderAllSummaries();
+  showToast(t('sweepSaved') + ' · ' + formatHz(recordedHz) + ' Hz');
+}
+
+function pushHistoryRecord(kind) {
+  const p = state.profile;
+  const rec = sanitizeRecord({
+    id: 'r-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    date: new Date().toISOString(),
+    kind,
+    sweepLeftHz: p.sweepLeftHz,
+    sweepRightHz: p.sweepRightHz,
+    leftDb: { ...p.leftDb },
+    rightDb: { ...p.rightDb }
+  });
+  if (!rec) return;
+  state.history.unshift(rec);
+  state.history = state.history.slice(0, 60);
+}
+
+function syncAudioButtons() {
+  const toneBtn = el('toneToggle');
+  const toneLbl = el('toneToggleLabel');
+  if (toneLbl) toneLbl.textContent = (tonePlaying && !sweepRunning && !calibPlaying) ? t('stopTone') : t('playTone');
+  if (toneBtn) toneBtn.setAttribute('aria-pressed', String(tonePlaying && !sweepRunning && !calibPlaying));
+
+  const sweepLbl = el('sweepToggleLabel');
+  const sweepBtn = el('sweepToggle');
+  if (sweepLbl) sweepLbl.textContent = sweepRunning ? t('stopSweep') : t('startSweep');
+  if (sweepBtn) sweepBtn.setAttribute('aria-pressed', String(sweepRunning));
+
+  const calibBtn = el('calibTone');
+  if (calibBtn) {
+    calibBtn.textContent = calibPlaying ? t('stopTone') : t('playRef1k');
+    calibBtn.setAttribute('aria-pressed', String(calibPlaying));
+  }
+}
+
+// Guided Threshold Check (simplified Hughson-Westlake binary search)
+function buildTestQueue(scope) {
+  const ears = scope === 'left' ? ['left'] : scope === 'right' ? ['right'] : ['left', 'right'];
+  const q = [];
+  for (const ear of ears) {
+    for (const freq of AUDIO_FREQS) q.push({ ear, freq });
+  }
+  return q;
+}
+
+function startThresholdTest() {
+  stopSweep();
+  stopContinuousTone();
+  stopAllPulses();
+  runner.active = true;
+  runner.queue = buildTestQueue(testScope);
+  runner.idx = 0;
+  runner.workingLeft = {};
+  runner.workingRight = {};
+  initCurrentRunnerFreq();
+  el('runnerIdleActions').hidden = true;
+  el('runnerLiveActions').hidden = false;
+  el('repeatPulse').hidden = false;
+  el('stopThreshold').hidden = false;
+  renderRunnerStatus();
+  scheduleRunnerPulse();
+}
+
+function initCurrentRunnerFreq() {
+  runner.low = 0;
+  runner.high = 80;
+  runner.level = 30;
+  runner.lastHeard = null;
+  runner.stepsInFreq = 0;
+}
+
+function scheduleRunnerPulse(delayMs = 260) {
+  clearTimeout(runner.pulseTimer);
+  if (!runner.active) return;
+  const item = runner.queue[runner.idx];
+  if (!item) return;
+  runner.pulseTimer = setTimeout(() => {
+    if (!runner.active) return;
+    playPulseTone(item.freq, item.ear, runner.level, 0.44);
+  }, delayMs);
+}
+
+function renderRunnerStatus() {
+  const total = runner.queue.length || (testScope === 'both' ? AUDIO_FREQS.length * 2 : AUDIO_FREQS.length);
+  if (!runner.active) {
+    el('runnerEarLabel').textContent = t('readyToStart');
+    el('runnerStep').textContent = '0 / ' + total;
+    el('runnerProgress').style.width = '0%';
+    el('runnerFreq').textContent = '—';
+    el('runnerLevel').textContent = '—';
+    el('runnerPrompt').textContent = t('runnerIdlePrompt');
+    return;
+  }
+  const item = runner.queue[runner.idx];
+  const pct = Math.round((runner.idx / runner.queue.length) * 100);
+  el('runnerEarLabel').textContent = t('testingEar') + ' · ' + (item.ear === 'left' ? t('leftEar') : t('rightEar'));
+  el('runnerStep').textContent = (runner.idx + 1) + ' / ' + runner.queue.length;
+  el('runnerProgress').style.width = pct + '%';
+  el('runnerFreq').textContent = formatHz(item.freq) + ' Hz';
+  el('runnerLevel').textContent = runner.level + ' dB rel.';
+  el('runnerPrompt').textContent = t('runnerActivePrompt');
+}
+
+function answerRunner(heard) {
+  if (!runner.active) return;
+  stopAllPulses();
+  const item = runner.queue[runner.idx];
+  runner.stepsInFreq += 1;
+  if (heard) {
+    runner.lastHeard = runner.level;
+    runner.high = runner.level;
+  } else {
+    runner.low = runner.level + 5;
+  }
+
+  const converged = (runner.high - runner.low) <= 5 || runner.stepsInFreq >= 5;
+  if (converged) {
+    const threshold = runner.lastHeard !== null ? runner.lastHeard : clamp(runner.high, 0, 80);
+    if (item.ear === 'left') runner.workingLeft[item.freq] = threshold;
+    else runner.workingRight[item.freq] = threshold;
+    runner.idx += 1;
+    if (runner.idx >= runner.queue.length) {
+      finishThresholdTest();
+      return;
+    }
+    initCurrentRunnerFreq();
+    renderRunnerStatus();
+    scheduleRunnerPulse(340);
+  } else {
+    const mid = Math.round(((runner.low + runner.high) / 2) / 5) * 5;
+    runner.level = clamp(mid, 0, 80);
+    renderRunnerStatus();
+    scheduleRunnerPulse(260);
+  }
+}
+
+function finishThresholdTest() {
+  stopAllPulses();
+  runner.active = false;
+  if (state.profile.isSample) state.profile = emptyProfile();
+  if (Object.keys(runner.workingLeft).length) state.profile.leftDb = { ...state.profile.leftDb, ...runner.workingLeft };
+  if (Object.keys(runner.workingRight).length) state.profile.rightDb = { ...state.profile.rightDb, ...runner.workingRight };
+  state.profile.updatedAt = new Date().toISOString();
+  const hasSweep = Boolean(state.profile.sweepLeftHz || state.profile.sweepRightHz);
+  pushHistoryRecord(hasSweep ? 'combined' : 'audiogram');
+  saveState();
+  el('runnerIdleActions').hidden = false;
+  el('runnerLiveActions').hidden = true;
+  el('repeatPulse').hidden = true;
+  el('stopThreshold').hidden = true;
+  renderRunnerStatus();
+  renderAllSummaries();
+  showToast(t('testComplete'));
+}
+
+function stopThresholdTest() {
+  stopAllPulses();
+  runner.active = false;
+  el('runnerIdleActions').hidden = false;
+  el('runnerLiveActions').hidden = true;
+  el('repeatPulse').hidden = true;
+  el('stopThreshold').hidden = true;
+  renderRunnerStatus();
+}
+
+// SVG Meter (20Hz-20kHz logarithmic scale with animated wave indicator)
+function renderMeterSvg() {
+  const svg = el('meterSvg');
+  if (!svg) return;
+  const W = 640, H = 128;
+  const padL = 24, padR = 24;
+  const span = W - padL - padR;
+  svg.replaceChildren();
+
+  // Horizontal axis line
+  svg.append(svgEl('line', { x1: padL, y1: 92, x2: W - padR, y2: 92, stroke: '#cfcdc2', 'stroke-width': 2 }));
+
+  const ticks = [20, 50, 100, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000, 20000];
+  const labels = { 20: '20', 100: '100', 500: '500', 1000: '1k', 4000: '4k', 8000: '8k', 12000: '12k', 20000: '20k' };
+  const xOf = hz => padL + (Math.log(hz / MIN_HZ) / Math.log(MAX_HZ / MIN_HZ)) * span;
+
+  // High-frequency ear-age zone subtle tint
+  const x8k = xOf(8000);
+  svg.append(svgEl('rect', { x: x8k, y: 14, width: W - padR - x8k, height: 78, fill: 'rgba(45,90,71,0.06)', rx: 6 }));
+
+  for (const f of ticks) {
+    const x = xOf(f);
+    const major = Boolean(labels[f]);
+    svg.append(svgEl('line', { x1: x, y1: major ? 76 : 84, x2: x, y2: 96, stroke: major ? '#8e968f' : '#c6c4b9', 'stroke-width': major ? 1.6 : 1 }));
+    if (major) {
+      const tx = svgEl('text', { x, y: 114, 'text-anchor': 'middle', fill: '#5a665f', 'font-size': 12, 'font-weight': 600 });
+      tx.textContent = labels[f];
+      svg.append(tx);
+    }
+  }
+
+  // Sine wave visual proportional to log frequency
+  const cycles = 2.5 + (Math.log(currentHz / MIN_HZ) / Math.log(MAX_HZ / MIN_HZ)) * 18;
+  let d = '';
+  for (let i = 0; i <= 140; i++) {
+    const u = i / 140;
+    const x = padL + u * span;
+    const env = Math.sin(u * Math.PI);
+    const y = 52 + Math.sin(u * Math.PI * 2 * cycles) * 26 * env;
+    d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+  }
+  svg.append(svgEl('path', {
+    d: d.trim(), fill: 'none',
+    stroke: tonePlaying ? '#b85a3a' : '#2d5a47',
+    'stroke-width': tonePlaying ? 2.6 : 2,
+    'stroke-linecap': 'round', opacity: tonePlaying ? 0.95 : 0.72
+  }));
+
+  // Active marker line & dot
+  const mx = xOf(currentHz);
+  svg.append(svgEl('line', { x1: mx, y1: 14, x2: mx, y2: 96, stroke: '#b85a3a', 'stroke-width': 2.2, 'stroke-dasharray': '4 3' }));
+  svg.append(svgEl('circle', { cx: mx, cy: 92, r: 6.5, fill: '#b85a3a', stroke: '#fbfaf6', 'stroke-width': 2 }));
+}
+
+// SVG Audiogram renderer (used for both compact summary & full interactive view)
+function renderAudiogram(svgId, width, height, interactive) {
+  const svg = el(svgId);
+  if (!svg) return;
+  svg.replaceChildren();
+  const padL = interactive ? 52 : 38;
+  const padR = interactive ? 22 : 16;
+  const padT = interactive ? 22 : 14;
+  const padB = interactive ? 38 : 28;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const xOf = hz => padL + (AUDIO_FREQS.indexOf(hz) / (AUDIO_FREQS.length - 1)) * plotW;
+  const yOf = db => padT + (clamp(db, 0, 80) / 80) * plotH;
+
+  // Sensitivity bands
+  svg.append(svgEl('rect', { x: padL, y: yOf(0), width: plotW, height: yOf(20) - yOf(0), fill: 'rgba(45,90,71,0.08)' }));
+  svg.append(svgEl('rect', { x: padL, y: yOf(20), width: plotW, height: yOf(40) - yOf(20), fill: 'rgba(186,138,52,0.08)' }));
+  svg.append(svgEl('rect', { x: padL, y: yOf(40), width: plotW, height: yOf(80) - yOf(40), fill: 'rgba(184,90,58,0.07)' }));
+
+  // Subtle horizontal grid
+  for (const db of [0, 20, 40, 60, 80]) {
+    const y = yOf(db);
+    svg.append(svgEl('line', { x1: padL, y1: y, x2: width - padR, y2: y, stroke: '#d6d4c8', 'stroke-width': 1 }));
+    const lbl = svgEl('text', { x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#5a665f', 'font-size': interactive ? 12 : 10, 'font-weight': 600 });
+    lbl.textContent = String(db);
+    svg.append(lbl);
+  }
+
+  // Vertical frequency grid & labels
+  for (const f of AUDIO_FREQS) {
+    const x = xOf(f);
+    svg.append(svgEl('line', { x1: x, y1: padT, x2: x, y2: height - padB, stroke: '#dfddd2', 'stroke-width': 1 }));
+    const lbl = svgEl('text', { x, y: height - padB + (interactive ? 22 : 16), 'text-anchor': 'middle', fill: '#5a665f', 'font-size': interactive ? 12 : 10, 'font-weight': 600 });
+    lbl.textContent = f >= 1000 ? (f / 1000) + 'k' : String(f);
+    svg.append(lbl);
+  }
+
+  // Axis frame
+  svg.append(svgEl('rect', { x: padL, y: padT, width: plotW, height: plotH, fill: 'none', stroke: '#c5c3b6', 'stroke-width': 1.2 }));
+
+  const plotEar = (data, otherData, color, isRight) => {
+    const pts = AUDIO_FREQS.filter(f => typeof data[f] === 'number').map(f => {
+      const overlap = typeof otherData[f] === 'number' && otherData[f] === data[f];
+      const offset = overlap ? (isRight ? (interactive ? 10 : 4) : (interactive ? -10 : -4)) : 0;
+      return { f, db: data[f], x: xOf(f) + offset, y: yOf(data[f]) };
+    });
+    if (pts.length > 1) {
+      svg.append(svgEl('path', {
+        d: pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '),
+        fill: 'none', stroke: color, 'stroke-width': interactive ? 2.6 : 2,
+        'stroke-dasharray': isRight ? '6 4' : 'none', 'stroke-linejoin': 'round'
+      }));
+    }
+    for (const p of pts) {
+      if (isRight) {
+        const s = interactive ? 6 : 4.5;
+        const g = svgEl('g', { class: interactive ? 'pt-hit' : '' });
+        g.append(svgEl('line', { x1: p.x - s, y1: p.y - s, x2: p.x + s, y2: p.y + s, stroke: color, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+        g.append(svgEl('line', { x1: p.x + s, y1: p.y - s, x2: p.x - s, y2: p.y + s, stroke: color, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+        if (interactive) {
+          const hit = svgEl('circle', { cx: p.x, cy: p.y, r: 9, fill: 'transparent', tabindex: 0, role: 'button', 'aria-label': `Right ${p.f} Hz ${p.db} dB` });
+          hit.addEventListener('click', () => inspectPoint('right', p.f, p.db));
+          hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectPoint('right', p.f, p.db); } });
+          g.append(hit);
+        }
+        svg.append(g);
+      } else {
+        const c = svgEl('circle', { cx: p.x, cy: p.y, r: interactive ? 5.5 : 4.2, fill: '#fbfaf6', stroke: color, 'stroke-width': 2.5 });
+        const g = svgEl('g', { class: interactive ? 'pt-hit' : '' });
+        g.append(c);
+        if (interactive) {
+          const hit = svgEl('circle', { cx: p.x, cy: p.y, r: 9, fill: 'transparent', tabindex: 0, role: 'button', 'aria-label': `Left ${p.f} Hz ${p.db} dB` });
+          hit.addEventListener('click', () => inspectPoint('left', p.f, p.db));
+          hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectPoint('left', p.f, p.db); } });
+          g.append(hit);
+        }
+        svg.append(g);
+      }
+    }
+  };
+
+  plotEar(state.profile.leftDb, state.profile.rightDb, '#2d5a47', false);
+  plotEar(state.profile.rightDb, state.profile.leftDb, '#b85a3a', true);
+}
+
+function inspectPoint(ear, freq, db) {
+  selectedPoint = { ear, freq, db };
+  const earLabel = ear === 'left' ? t('leftEar') : t('rightEar');
+  el('inspectorText').textContent = `${earLabel} · ${formatHz(freq)} Hz · ${db} dB rel.`;
+  el('replayPoint').hidden = false;
+  playPulseTone(freq, ear, db, 0.45);
+}
+
+function overallEarAgeKey(profile) {
+  const vals = [profile.sweepLeftHz, profile.sweepRightHz].filter(n => typeof n === 'number' && Number.isFinite(n));
+  if (!vals.length) return null;
+  return ageKeyForHz(Math.min(...vals));
+}
+
+function renderAgeTable() {
+  const body = el('ageTableBody');
+  if (!body) return;
+  body.replaceChildren();
+  for (const row of AGE_TABLE) {
+    const tr = document.createElement('tr');
+    const tdF = document.createElement('td');
+    tdF.dir = 'ltr';
+    tdF.textContent = row.label;
+    const tdA = document.createElement('td');
+    tdA.textContent = t(row.key);
+    tr.append(tdF, tdA);
+    body.append(tr);
+  }
+}
+
+function renderHistoryList() {
+  const list = el('historyList');
+  const empty = el('historyEmpty');
+  if (!list || !empty) return;
+  list.replaceChildren();
+  empty.hidden = state.history.length > 0;
+  for (const rec of state.history) {
+    const li = document.createElement('li');
+    li.className = 'history-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+    const dt = new Date(rec.date);
+    const stamp = Number.isNaN(dt.getTime()) ? rec.date : dt.toLocaleString(currentLang(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const kindText = rec.kind === 'audiogram' ? t('audioLabel') : rec.kind === 'combined' ? t('bothLabel') : t('sweepLabel');
+    const ageKey = overallEarAgeKey(rec);
+    const title = document.createElement('strong');
+    title.textContent = kindText + ' · ' + (ageKey ? t(ageKey) : t('notTested'));
+
+    const detail = document.createElement('small');
+    const lStr = rec.sweepLeftHz ? `L ${formatHz(rec.sweepLeftHz)} Hz` : 'L —';
+    const rStr = rec.sweepRightHz ? `R ${formatHz(rec.sweepRightHz)} Hz` : 'R —';
+    detail.dir = 'ltr';
+    detail.textContent = `${stamp} · ${lStr} / ${rStr}`;
+    meta.append(title, detail);
+
+    const btns = document.createElement('div');
+    btns.className = 'history-btns';
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn btn-ghost btn-compact';
+    loadBtn.textContent = t('loadRecord');
+    loadBtn.onclick = () => {
+      state.profile = {
+        isSample: false,
+        sweepLeftHz: rec.sweepLeftHz,
+        sweepRightHz: rec.sweepRightHz,
+        leftDb: { ...rec.leftDb },
+        rightDb: { ...rec.rightDb },
+        updatedAt: rec.date
+      };
+      saveState();
+      renderAllSummaries();
+      switchTab('tabSweep');
+      showToast(t('loadRecord'));
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-ghost btn-compact danger-text';
+    delBtn.textContent = t('deleteRecord');
+    delBtn.onclick = () => {
+      state.history = state.history.filter(x => x.id !== rec.id);
+      saveState();
+      renderHistoryList();
+    };
+    btns.append(loadBtn, delBtn);
+    li.append(meta, btns);
+    list.append(li);
+  }
+}
+
+function renderAllSummaries() {
+  const p = state.profile;
+  const badgeText = p.isSample ? t('sampleBadge') : t('liveBadge');
+  for (const id of ['sampleBadge', 'audioSampleBadge']) {
+    const node = el(id);
+    if (!node) continue;
+    node.textContent = badgeText;
+    node.classList.toggle('live', !p.isSample);
+  }
+
+  el('summaryLeftHz').textContent = p.sweepLeftHz ? formatHz(p.sweepLeftHz) + ' Hz' : '—';
+  el('summaryRightHz').textContent = p.sweepRightHz ? formatHz(p.sweepRightHz) + ' Hz' : '—';
+  const lAge = ageKeyForHz(p.sweepLeftHz);
+  const rAge = ageKeyForHz(p.sweepRightHz);
+  el('summaryLeftAge').textContent = lAge ? t(lAge) : t('notTested');
+  el('summaryRightAge').textContent = rAge ? t(rAge) : t('notTested');
+  const overall = overallEarAgeKey(p);
+  el('summaryOverallAge').textContent = overall ? t(overall) : t('notTested');
+  el('summaryNote').textContent = p.isSample ? t('sampleHint') : t('measuredHint');
+
+  renderAudiogram('miniAudiogram', 420, 200, false);
+  renderAudiogram('mainAudiogram', 560, 320, true);
+  renderHistoryList();
+}
+
+// Tabs
+const TABS = [
+  { btn: 'tabSweep', panel: 'panelSweep' },
+  { btn: 'tabAudio', panel: 'panelAudio' },
+  { btn: 'tabHistory', panel: 'panelHistory' }
+];
+function switchTab(activeBtnId) {
+  for (const tab of TABS) {
+    const on = tab.btn === activeBtnId;
+    const b = el(tab.btn);
+    const p = el(tab.panel);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+    p.hidden = !on;
+    p.classList.toggle('active', on);
+  }
+}
+
+// Share text summary & PNG result card
+async function shareSummaryText() {
+  const p = state.profile;
+  const ageKey = overallEarAgeKey(p);
+  const lines = [
+    `${t('appName')} (${RELEASE} · ${STAGE_LABEL})`,
+    `${t('leftEar')}: ${p.sweepLeftHz ? formatHz(p.sweepLeftHz) + ' Hz' : '—'}`,
+    `${t('rightEar')}: ${p.sweepRightHz ? formatHz(p.sweepRightHz) + ' Hz' : '—'}`,
+    `${t('overallEarAge')}: ${ageKey ? t(ageKey) : t('notTested')}`
+  ];
+  const text = lines.join('\n');
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(t('copied'));
+  } catch {
+    showToast(t('copyFailed'));
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportPngCard() {
+  const W = 900, H = 520;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#f4f2ec';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#fbfaf6';
+  ctx.strokeStyle = '#dbd9cf';
+  ctx.lineWidth = 2;
+  ctx.fillRect(36, 36, W - 72, H - 72);
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+
+  ctx.fillStyle = '#1e2a24';
+  ctx.font = '700 32px system-ui, sans-serif';
+  ctx.fillText(t('appName'), 72, 96);
+  ctx.fillStyle = '#5a665f';
+  ctx.font = '500 18px system-ui, sans-serif';
+  ctx.fillText(`${RELEASE} · ${STAGE_LABEL}  |  ${state.profile.isSample ? t('sampleBadge') : t('liveBadge')}`, 72, 128);
+
+  const ageKey = overallEarAgeKey(state.profile);
+  ctx.fillStyle = '#2d5a47';
+  ctx.font = '700 44px system-ui, sans-serif';
+  ctx.fillText(ageKey ? t(ageKey) : t('notTested'), 72, 204);
+  ctx.fillStyle = '#5a665f';
+  ctx.font = '500 20px system-ui, sans-serif';
+  ctx.fillText(`L: ${state.profile.sweepLeftHz ? formatHz(state.profile.sweepLeftHz) + ' Hz' : '—'}    R: ${state.profile.sweepRightHz ? formatHz(state.profile.sweepRightHz) + ' Hz' : '—'}`, 72, 244);
+
+  // Simple mini audiogram bars
+  const gx = 72, gy = 290, gw = W - 144, gh = 140;
+  ctx.strokeStyle = '#d4d2c6';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(gx, gy, gw, gh);
+  const drawLine = (data, color, dash) => {
+    const pts = AUDIO_FREQS.filter(f => typeof data[f] === 'number').map(f => ({
+      x: gx + (AUDIO_FREQS.indexOf(f) / (AUDIO_FREQS.length - 1)) * gw,
+      y: gy + (data[f] / 80) * gh
+    }));
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.restore();
+  };
+  drawLine(state.profile.leftDb, '#2d5a47', []);
+  drawLine(state.profile.rightDb, '#b85a3a', [8, 6]);
+
+  ctx.fillStyle = '#5a665f';
+  ctx.font = '400 15px system-ui, sans-serif';
+  ctx.fillText('by TaiOne · Self-reference only, not a medical diagnosis.', 72, 464);
+
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    downloadBlob(blob, 'hearing-hz-card.png');
+    showToast(t('pngSaved'));
+  }, 'image/png');
+}
+
+function exportJsonBackup() {
+  const payload = {
+    app: APP_ID,
+    release: RELEASE,
+    exportedAt: new Date().toISOString(),
+    profile: state.profile,
+    history: state.history
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, 'hearing-hz-backup.json');
+  showToast(t('jsonExported'));
+}
+
+async function importJsonBackup(file) {
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error('bad');
+    if (parsed.app && parsed.app !== APP_ID) throw Error('wrong app');
+    const history = Array.isArray(parsed.history) ? parsed.history.map(sanitizeRecord).filter(Boolean).slice(0, 60) : [];
+    const p = parsed.profile && typeof parsed.profile === 'object' ? sanitizeRecord({ ...parsed.profile, id: 'p', date: parsed.profile.updatedAt || new Date().toISOString(), kind: 'combined' }) : null;
+    if (p) {
+      state.profile = {
+        isSample: parsed.profile.isSample === true,
+        sweepLeftHz: p.sweepLeftHz,
+        sweepRightHz: p.sweepRightHz,
+        leftDb: p.leftDb,
+        rightDb: p.rightDb,
+        updatedAt: p.date
+      };
+    }
+    state.history = history;
+    saveState();
+    renderAllSummaries();
+    showToast(t('jsonImported'));
+  } catch {
+    showToast(t('jsonInvalid'));
+  }
+}
+
+// Language setup (standard kit contract)
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(STORAGE_LANG)); } catch {}
+el('version').textContent = RELEASE + ' · ' + STAGE_LABEL;
+const activeVerEl = el('activeVersion');
+if (activeVerEl) activeVerEl.textContent = RELEASE + ' · ' + STAGE_LABEL;
+
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const dict = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = dict.appName;
+  language.options[0].textContent = dict.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', dict[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (dict[key]) node.textContent = dict[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({ app: APP_ID, v: RELEASE, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  setLiveFrequency(currentHz);
+  renderAgeTable();
+  renderAllSummaries();
+  renderRunnerStatus();
+  syncAudioButtons();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(STORAGE_LANG, choice);
+    else localStorage.removeItem(STORAGE_LANG);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+// Event bindings
+el('help').onclick = () => {
+  stopSweep();
+  stopContinuousTone();
+  dialog.showModal();
+};
+el('openInstallHelp').onclick = () => {
+  stopSweep();
+  stopContinuousTone();
+  dialog.showModal();
+};
+
+for (const tab of TABS) {
+  el(tab.btn).onclick = () => switchTab(tab.btn);
+}
+
+el('freqSlider').addEventListener('input', e => {
+  if (sweepRunning) stopSweep();
+  setLiveFrequency(sliderToHz(e.target.value));
+});
+
+for (const btn of document.querySelectorAll('#freqPresets .chip')) {
+  btn.onclick = () => {
+    if (sweepRunning) stopSweep();
+    setLiveFrequency(Number(btn.dataset.hz));
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-ch]')) {
+  btn.onclick = () => {
+    currentChannel = btn.dataset.ch;
+    for (const b of document.querySelectorAll('[data-ch]')) b.classList.toggle('active', b === btn);
+    updateToneRouting();
+  };
+}
+
+el('volumeSlider').addEventListener('input', e => {
+  currentVolume = clamp(Number(e.target.value), 1, 100);
+  el('volumeReadout').textContent = currentVolume + '%';
+  if (toneGain && audioCtx && !calibPlaying) {
+    toneGain.gain.setTargetAtTime(gainFromVolume(currentVolume), audioCtx.currentTime, 0.02);
+  }
+});
+
+for (const btn of document.querySelectorAll('[data-mode]')) {
+  btn.onclick = () => {
+    if (sweepRunning) stopSweep();
+    sweepMode = btn.dataset.mode;
+    for (const b of document.querySelectorAll('[data-mode]')) b.classList.toggle('active', b === btn);
+  };
+}
+
+el('toneToggle').onclick = () => {
+  if (runner.active) stopThresholdTest();
+  if (sweepRunning) stopSweep();
+  if (tonePlaying && !calibPlaying) stopContinuousTone();
+  else startContinuousTone(currentHz, currentChannel, gainFromVolume(currentVolume));
+};
+
+el('sweepToggle').onclick = () => {
+  if (sweepRunning) stopSweep();
+  else startSweep();
+};
+
+el('sweepMark').onclick = () => {
+  if (sweepRunning) commitSweepResult();
+};
+
+el('shareSummary').onclick = () => { shareSummaryText(); };
+el('exportCard').onclick = () => { exportPngCard(); };
+
+for (const btn of document.querySelectorAll('[data-scope]')) {
+  btn.onclick = () => {
+    if (runner.active) stopThresholdTest();
+    testScope = btn.dataset.scope;
+    for (const b of document.querySelectorAll('[data-scope]')) b.classList.toggle('active', b === btn);
+    renderRunnerStatus();
+  };
+}
+
+el('calibTone').onclick = () => {
+  if (runner.active) stopThresholdTest();
+  if (sweepRunning) stopSweep();
+  if (calibPlaying) stopContinuousTone();
+  else {
+    calibPlaying = true;
+    startContinuousTone(1000, 'both', gainFromVolume(currentVolume));
+    calibPlaying = tonePlaying;
+    syncAudioButtons();
+  }
+};
+
+el('startThreshold').onclick = () => startThresholdTest();
+el('stopThreshold').onclick = () => stopThresholdTest();
+el('repeatPulse').onclick = () => scheduleRunnerPulse(60);
+el('btnHeard').onclick = () => answerRunner(true);
+el('btnNotHeard').onclick = () => answerRunner(false);
+
+el('replayPoint').onclick = () => {
+  if (selectedPoint) playPulseTone(selectedPoint.freq, selectedPoint.ear, selectedPoint.db, 0.45);
+};
+
+el('loadSampleBtn').onclick = () => {
+  state.profile = cloneSample();
+  saveState();
+  renderAllSummaries();
+  showToast(t('sampleLoaded'));
+};
+
+el('clearDataBtn').onclick = () => {
+  stopThresholdTest();
+  state.profile = emptyProfile();
+  state.history = [];
+  selectedPoint = null;
+  el('replayPoint').hidden = true;
+  el('inspectorText').textContent = t('tapPointHint');
+  saveState();
+  renderAllSummaries();
+  showToast(t('dataCleared'));
+};
+
+el('exportJson').onclick = () => exportJsonBackup();
+el('importJsonBtn').onclick = () => el('importJsonInput').click();
+el('importJsonInput').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (file) importJsonBackup(file);
+  e.target.value = '';
+});
+
+// Keyboard & lifecycle safety
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON' || dialog.open) return;
+    e.preventDefault();
+    el('toneToggle').click();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') {
+    stopSweep();
+    stopContinuousTone();
+    stopAllPulses();
+  }
+});
+window.addEventListener('pagehide', () => {
+  stopSweep();
+  stopContinuousTone();
+  stopAllPulses();
+});
+
+// Initial boot
+translate();
+</script>
+</body>
+</html>
