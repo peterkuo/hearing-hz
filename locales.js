@@ -97,7 +97,8 @@ const CORE_STRINGS = {
     "sweepLabel": "Sweep",
     "audioLabel": "Audiogram",
     "bothLabel": "Combined",
-    "testingEar": "Testing"
+    "testingEar": "Testing",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "appName": "聽力頻率與耳齡測試",
@@ -195,7 +196,8 @@ const CORE_STRINGS = {
     "sweepLabel": "掃頻",
     "audioLabel": "聽力圖",
     "bothLabel": "完整測試",
-    "testingEar": "測試中"
+    "testingEar": "測試中",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "appName": "听力频率与耳龄测试",
@@ -293,7 +295,8 @@ const CORE_STRINGS = {
     "sweepLabel": "扫频",
     "audioLabel": "听力图",
     "bothLabel": "完整测试",
-    "testingEar": "测试中"
+    "testingEar": "测试中",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "appName": "聴力周波数・耳年齢テスト",
@@ -391,7 +394,8 @@ const CORE_STRINGS = {
     "sweepLabel": "スイープ",
     "audioLabel": "聴力図",
     "bothLabel": "総合",
-    "testingEar": "測定中"
+    "testingEar": "測定中",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "appName": "청력 주파수·귀 나이 테스트",
@@ -489,7 +493,8 @@ const CORE_STRINGS = {
     "sweepLabel": "스윕",
     "audioLabel": "청력도",
     "bothLabel": "종합",
-    "testingEar": "측정 중"
+    "testingEar": "측정 중",
+    "shareApp": "이 앱 공유하기"
   }
 };
 
